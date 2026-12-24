@@ -1,6 +1,7 @@
 {
   "matches": [],
   "guides": [
+    {"league": "PL", "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/sport/football", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://sportcast.online/sport/football", "checkedOn": "2026-12-24"},
     {"league": "SA", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2086306_Ves_italjanskij_futbol__tolko_na_Match_TV", "checkedOn": "2026-12-24"},
     {"league": "PD", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2081961_Smotri_ves_ispanskij_futbol_na_Match_TV", "checkedOn": "2026-12-24"},
     {"league": "BL1", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-28", "validTo": "2027-05-22", "sourceUrl": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/russian-federation/ru", "checkedOn": "2026-12-24"},
