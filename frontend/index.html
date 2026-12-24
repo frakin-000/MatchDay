@@ -3,30 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MatchDay — расписание</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
+  <meta name="matchday-version" content="0.5.0">
+  <meta name="description" content="Матчи пяти европейских чемпионатов по вашему часовому поясу и ссылки на программы вещателей.">
+  <title>MatchDay — футбол сегодня</title>
+  <link rel="stylesheet" href="/static/style.css?v=0.5.0">
+  <script type="module" src="/static/app.js?v=0.5.0"></script>
 </head>
 <body>
-<main>
-  <p class="eyebrow">MATCHDAY · ЭТАП 3</p>
-  <h1>Футбол по вашему времени</h1>
-  <p id="notice" class="notice">Загрузка расписания. Ссылки example.org используются только в учебных примерах и не ведут на трансляции.</p>
+<a class="skip-link" href="#results">К расписанию</a>
+<div class="page">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="MatchDay, главная"><span class="brand-mark" aria-hidden="true">M<span>·</span></span>MATCHDAY</a>
+    <span class="header-note">Европейский футбол · 5 лиг</span>
+  </header>
+<main id="main">
+  <div class="intro"><p class="eyebrow">КАЖДЫЙ МАТЧ — В СВОЁ ВРЕМЯ</p><h1>Футбол сегодня<span aria-hidden="true">.</span></h1><p class="intro-copy">Выберите день. Найдите свою игру.</p></div>
+  <div id="notice" class="notice" hidden></div>
   <form id="filters">
-    <label>Дата <input id="date" type="date" required></label>
-    <label>Часовой пояс <input id="tz" required placeholder="Asia/Yekaterinburg"></label>
-    <label>Чемпионат <select id="league">
-      <option value="">Все лиги</option><option value="PL">АПЛ</option>
+    <fieldset class="date-control"><legend>День матчей</legend><div class="date-navigation">
+      <button id="previous-day" class="icon-button" type="button" aria-label="Предыдущий день">←</button>
+      <label class="sr-only" for="date">Дата</label><input id="date" type="date" min="1970-01-01" max="2105-12-30" required>
+      <button id="next-day" class="icon-button" type="button" aria-label="Следующий день">→</button>
+    </div><button id="today" class="text-button" type="button">Сегодня</button></fieldset>
+    <div class="field"><label for="tz">Часовой пояс</label><input id="tz" required list="timezones" placeholder="Europe/Moscow" autocomplete="off" spellcheck="false"><datalist id="timezones"></datalist></div>
+    <div class="field"><label for="league">Чемпионат</label><select id="league">
+      <option value="">Все лиги</option><option value="PL">Премьер-лига · Англия</option>
       <option value="BL1">Бундеслига</option><option value="SA">Серия А</option>
       <option value="FL1">Лига 1</option><option value="PD">Ла Лига</option>
-    </select></label>
-    <button type="submit">Показать</button>
+    </select></div>
+    <button type="submit" class="button primary apply-button">Показать</button>
   </form>
-  <p id="status" role="status" aria-live="polite"></p>
-  <section id="matches" aria-label="Матчи"></section>
-  <button id="next" type="button" hidden>Ближайшие матчи</button>
-  <button id="retry" type="button" hidden>Повторить</button>
-  <footer><p id="versions"></p><p id="sync"></p>Football data provided by the Football-Data.org API</footer>
+  <section id="results" aria-labelledby="selected-day">
+    <div class="results-heading"><div><p class="eyebrow" id="weekday">РАСПИСАНИЕ</p><h2 id="selected-day">Выберите день</h2><p id="selected-zone" class="zone-caption"></p></div><p id="match-count" class="count-badge" hidden></p></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"><h3 id="status">Загрузка расписания…</h3><p id="status-detail"></p></div>
+    <div id="loading" class="loading-placeholder" hidden aria-hidden="true"><span></span><span></span></div>
+    <div id="matches" aria-label="Матчи" aria-busy="true"></div>
+    <div class="result-actions"><button id="next" class="button primary" type="button" hidden>Ближайшие матчи <span aria-hidden="true">→</span></button><button id="retry" class="button primary" type="button" hidden>Повторить</button></div>
+  </section>
+  <section class="freshness" aria-labelledby="sync-heading"><div class="section-heading"><h2 id="sync-heading">Обновление расписания</h2><p id="sync-zone"></p></div><p id="response-context">Успешного ответа ещё нет.</p><ul id="sync" class="sync-list"></ul></section>
 </main>
+<footer class="site-footer"><div><span class="footer-brand">MATCHDAY</span><p>Football data provided by the Football-Data.org API</p></div><div class="versions" aria-label="Версии приложения"><span>Страница <strong id="frontend-version">—</strong></span><span>API <strong id="backend-version">—</strong></span><span>Реплика <strong id="replica-id">—</strong></span></div></footer>
+</div>
+<noscript><p class="noscript">Для загрузки расписания включите JavaScript в браузере.</p></noscript>
 </body>
 </html>

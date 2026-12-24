@@ -1,70 +1,168 @@
-const byId = (id) => document.getElementById(id);
+const byId = id => document.getElementById(id);
+const FRONTEND_VERSION = document.querySelector('meta[name="matchday-version"]').content;
+const {LEAGUES, todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, safeBroadcastUrl, createScheduleLoader} = await import(`./schedule.js?v=${encodeURIComponent(FRONTEND_VERSION)}`);
+const form = byId('filters');
 const query = new URLSearchParams(location.search);
-const now = new Date();
-byId('date').value = query.get('date') || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-byId('tz').value = query.get('tz') || Intl.DateTimeFormat().resolvedOptions().timeZone;
-const leagues = {PL: 'АПЛ', BL1: 'Бундеслига', SA: 'Серия А', FL1: 'Лига 1', PD: 'Ла Лига'};
-const statuses = {TIMED: 'Начало подтверждено', SCHEDULED: 'Время уточняется', POSTPONED: 'Перенесён', CANCELLED: 'Отменён', FINISHED: 'Завершён', IN_PLAY: 'Идёт матч', PAUSED: 'Перерыв'};
-let active;
+const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+byId('tz').value = query.get('tz') || localZone;
+function selectedToday() {
+  try { return todayKey(new Date(), byId('tz').value.trim()); }
+  catch { return todayKey(); }
+}
+byId('date').value = query.get('date') || selectedToday();
+if (!byId('date').value) byId('date').value = selectedToday();
+byId('league').value = LEAGUES.some(league => league.code === query.get('league')) ? query.get('league') : '';
+byId('frontend-version').textContent = FRONTEND_VERSION;
+const zones = new Set(['UTC', localZone, 'Europe/Moscow', 'Asia/Yekaterinburg', ...(Intl.supportedValuesOf?.('timeZone') || [])]);
+for (const zone of [...zones].sort()) {
+  const option = document.createElement('option');
+  option.value = zone;
+  byId('timezones').append(option);
+}
 let nextDate;
 
-async function load() {
-  active?.abort();
-  const controller = new AbortController();
-  active = controller;
-  const tz = byId('tz').value;
-  const params = new URLSearchParams({date: byId('date').value, tz});
-  if (byId('league').value) params.set('league', byId('league').value);
-  byId('matches').replaceChildren();
-  byId('versions').textContent = '';
-  byId('sync').textContent = '';
-  byId('retry').hidden = byId('next').hidden = true;
-  byId('status').textContent = 'Загрузка…';
-  try {
-    const response = await fetch(`/api/matches?${params}`, {signal: controller.signal, cache: 'no-store'});
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    if (controller.signal.aborted) return;
-    byId('notice').textContent = data.dataMode === 'demo'
-      ? 'Учебный пример: искусственные матчи в памяти до перезапуска. Ссылки example.org не ведут на трансляции.'
-      : 'Показано сохранённое расписание. Ссылки example.org, если они есть, относятся только к учебным примерам.';
-    const formatter = new Intl.DateTimeFormat('ru-RU', {timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
-    for (const match of data.matches) {
-      const card = document.createElement('article');
-      const info = document.createElement('p');
-      info.className = 'meta';
-      info.textContent = `${leagues[match.league]} · ${formatter.format(new Date(match.kickoffUtc))} · ${statuses[match.status] || match.status}`;
-      const title = document.createElement('h2');
-      title.textContent = `${match.home} — ${match.away}`;
-      const broadcast = document.createElement('p');
-      if (match.broadcast) {
-        const link = document.createElement('a');
-        link.textContent = match.broadcast.kind === 'match' ? 'Смотреть матч' : 'Программа вещателя';
-        link.href = match.broadcast.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', `${link.textContent}: ${match.home} — ${match.away}, ${match.broadcast.provider}`);
-        broadcast.append(link, document.createTextNode(` · ${match.broadcast.provider}`));
-      } else {
-        broadcast.textContent = 'Информации о трансляции пока нет';
-      }
-      card.append(info, title, broadcast);
-      byId('matches').append(card);
-    }
-    const pending = Object.values(data.sync).some((state) => state.state === 'pending');
-    byId('status').textContent = data.matches.length ? `Матчей: ${data.matches.length}` : (pending ? 'В загруженных лигах матчей нет. Остальные лиги ещё не загружены.' : 'В этот день матчей нет');
-    nextDate = data.nextMatchDate;
-    byId('next').hidden = !nextDate;
-    byId('versions').textContent = `Frontend: dev · Backend: ${data.backendVersion} · Реплика: ${data.replicaId}`;
-    byId('sync').textContent = Object.entries(data.sync).map(([league, state]) => `${leagues[league]}: ${state.lastSuccessAt ? new Date(state.lastSuccessAt).toLocaleString('ru-RU', {timeZone: tz}) : 'ещё не загружена'}`).join(' · ') + ` (${tz})`;
-  } catch (error) {
-    if (error.name === 'AbortError' || controller.signal.aborted) return;
-    byId('status').textContent = 'Не удалось загрузить расписание. Проверьте дату, часовой пояс и доступность сервера.';
-    byId('retry').hidden = false;
-  }
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
-byId('filters').addEventListener('submit', (event) => { event.preventDefault(); load(); });
-byId('league').addEventListener('change', load);
-byId('next').addEventListener('click', () => { byId('date').value = nextDate; load(); });
-byId('retry').addEventListener('click', load);
-load();
+function selection() {
+  return {date: byId('date').value, tz: byId('tz').value.trim(), league: byId('league').value};
+}
+function updateHeading(selected) {
+  const date = new Date(`${selected.date}T12:00:00Z`);
+  byId('selected-day').textContent = new Intl.DateTimeFormat('ru-RU', {timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'}).format(date);
+  byId('weekday').textContent = new Intl.DateTimeFormat('ru-RU', {timeZone: 'UTC', weekday: 'long'}).format(date).toLocaleUpperCase('ru-RU');
+  byId('selected-zone').textContent = `${selected.tz} · местное время матчей`;
+  byId('previous-day').disabled = selected.date <= byId('date').min;
+  byId('next-day').disabled = selected.date >= byId('date').max;
+}
+function feedback(title, detail, kind = '') {
+  byId('feedback').className = `feedback ${kind}`;
+  byId('status').className = kind === 'populated' ? 'sr-only' : '';
+  byId('status').textContent = title;
+  byId('status-detail').textContent = detail;
+}
+function makeMatch(match, formatter) {
+  const state = matchStatus(match.status);
+  const row = element('article', 'match-row');
+  row.setAttribute('aria-labelledby', `match-${match.id}`);
+  const timeBlock = element('div', 'time-block');
+  const time = element(state.showTime ? 'time' : 'span', 'match-time', state.showTime ? formatter.format(new Date(match.kickoffUtc)) : '—:—');
+  if (state.showTime) time.dateTime = match.kickoffUtc;
+  timeBlock.append(time, element('p', 'time-caption', state.showTime ? 'начало' : 'нет времени'));
+  const teams = element('div', 'teams');
+  const title = element('h4', 'team-heading');
+  title.id = `match-${match.id}`;
+  title.append(element('span', 'home-team', match.home), element('span', 'sr-only', ' против '), element('span', 'away-team', match.away));
+  teams.append(title, element('p', `match-status ${state.tone}`, state.label));
+  const broadcast = element('div', 'broadcast');
+  const url = safeBroadcastUrl(match.broadcast?.url);
+  if (match.broadcast && url) {
+    const direct = match.broadcast.kind === 'match';
+    const label = direct ? 'Смотреть матч' : 'Программа вещателя';
+    const link = element('a', `button ${direct ? 'primary' : 'secondary'}`);
+    link.append(document.createTextNode(label), element('span', '', '↗'));
+    link.lastChild.setAttribute('aria-hidden', 'true');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', `${label}: ${match.home} — ${match.away}, ${match.broadcast.provider}. Откроется в новой вкладке.`);
+    broadcast.append(link, element('p', 'provider', match.broadcast.provider));
+    if (!direct) broadcast.append(element('p', 'guide-hint', 'Найдите матч в программе'));
+  } else {
+    broadcast.append(element('p', 'no-broadcast', 'Информации о трансляции пока нет'));
+  }
+  row.append(timeBlock, teams, broadcast);
+  return row;
+}
+function render(data, selected) {
+  const formatter = new Intl.DateTimeFormat('ru-RU', {timeZone: selected.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  const fragment = document.createDocumentFragment();
+  for (const group of groupMatches(data.matches)) {
+    const section = element('section', 'league-section');
+    const heading = element('div', 'league-heading');
+    const title = element('h3', '', group.name);
+    title.id = `league-${group.code}`;
+    section.setAttribute('aria-labelledby', title.id);
+    heading.append(element('span', 'league-marker'), title, element('span', 'country', group.country), element('span', 'league-count', String(group.matches.length)));
+    section.append(heading, ...group.matches.map(match => makeMatch(match, formatter)));
+    fragment.append(section);
+  }
+  const updates = document.createDocumentFragment();
+  for (const state of syncDetails(data.sync, data.tz)) {
+    const row = element('li', state.tone);
+    row.append(element('strong', '', state.name), element('span', '', state.label));
+    updates.append(row);
+  }
+  const message = describeSchedule(data);
+  byId('matches').replaceChildren(fragment);
+  byId('matches').setAttribute('aria-busy', 'false');
+  byId('loading').hidden = true;
+  byId('match-count').hidden = !data.matches.length;
+  byId('match-count').textContent = `Матчей: ${data.matches.length}`;
+  feedback(message.title, message.detail, data.matches.length ? 'populated' : 'empty');
+  nextDate = data.nextMatchDate;
+  byId('next').hidden = !nextDate;
+  byId('retry').hidden = true;
+  byId('notice').hidden = data.dataMode !== 'demo';
+  byId('notice').textContent = 'Учебное расписание. Команды и ссылки example.org используются для примера и не ведут на трансляции.';
+  byId('sync').replaceChildren(updates);
+  byId('sync-zone').textContent = `Часовой пояс: ${data.tz}`;
+  byId('response-context').textContent = `Последний успешный ответ: расписание за ${data.date}, ${data.tz}.`;
+  byId('backend-version').textContent = data.backendVersion;
+  byId('replica-id').textContent = data.replicaId;
+}
+const loader = createScheduleLoader({
+  onLoading(selected) {
+    updateHeading(selected);
+    byId('matches').replaceChildren();
+    byId('matches').setAttribute('aria-busy', 'true');
+    byId('loading').hidden = false;
+    byId('match-count').hidden = true;
+    byId('next').hidden = byId('retry').hidden = true;
+    feedback('Загрузка расписания…', 'Получаем матчи на выбранный день.');
+  },
+  onSuccess: render,
+  onFailure() {
+    byId('matches').replaceChildren();
+    byId('matches').setAttribute('aria-busy', 'false');
+    byId('loading').hidden = true;
+    byId('match-count').hidden = byId('next').hidden = true;
+    feedback('Не удалось загрузить расписание', 'Проверьте подключение и часовой пояс, затем повторите запрос. Выбранные дата и чемпионат сохранены.', 'error');
+    byId('retry').hidden = false;
+  },
+});
+function refresh() {
+  byId('tz').setCustomValidity('');
+  try { new Intl.DateTimeFormat('ru-RU', {timeZone: byId('tz').value.trim()}); }
+  catch { byId('tz').setCustomValidity('Укажите часовой пояс IANA, например Europe/Moscow.'); }
+  if (!form.reportValidity()) {
+    loader.cancel();
+    byId('matches').replaceChildren();
+    byId('matches').setAttribute('aria-busy', 'false');
+    byId('loading').hidden = true;
+    byId('match-count').hidden = byId('next').hidden = byId('retry').hidden = true;
+    feedback('Проверьте дату и часовой пояс', 'Исправьте отмеченное поле, чтобы загрузить расписание.', 'error');
+    return;
+  }
+  byId('tz').value = byId('tz').value.trim();
+  loader.load(selection());
+}
+function setDay(key) {
+  if (key < byId('date').min || key > byId('date').max) return;
+  byId('date').value = key;
+  refresh();
+}
+form.addEventListener('submit', event => {event.preventDefault(); refresh();});
+byId('date').addEventListener('change', refresh);
+byId('tz').addEventListener('change', refresh);
+byId('tz').addEventListener('input', () => byId('tz').setCustomValidity(''));
+byId('league').addEventListener('change', refresh);
+byId('previous-day').addEventListener('click', () => setDay(shiftDay(byId('date').value || selectedToday(), -1)));
+byId('next-day').addEventListener('click', () => setDay(shiftDay(byId('date').value || selectedToday(), 1)));
+byId('today').addEventListener('click', () => setDay(selectedToday()));
+byId('next').addEventListener('click', () => {if (nextDate) {byId('date').focus(); setDay(nextDate);}});
+byId('retry').addEventListener('click', () => {byId('date').focus(); refresh();});
+refresh();

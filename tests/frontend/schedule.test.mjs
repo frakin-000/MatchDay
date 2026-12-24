@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, safeBroadcastUrl, createScheduleLoader} from '../../frontend/schedule.js';
+
+const example = JSON.parse(await readFile(new URL('../../backend/examples/normal.json', import.meta.url), 'utf8')).body;
+const selection = {date: '2026-12-19', tz: 'Asia/Yekaterinburg', league: ''};
+const response = (data) => new Response(JSON.stringify(data), {status: 200});
+function deferred() {
+  let resolve;
+  const promise = new Promise((done) => {resolve = done;});
+  return {promise, resolve};
+}
+
+test('calendar shifts cross midnight, month/year and leap day without changing date through UTC conversion', () => {
+  assert.equal(shiftDay('2026-12-31', 1), '2027-01-01');
+  assert.equal(shiftDay('2027-01-01', -1), '2026-12-31');
+  assert.equal(shiftDay('2028-03-01', -1), '2028-02-29');
+  assert.equal(shiftDay('2026-03-29', 1), '2026-03-30');
+  assert.equal(todayKey(new Date('2026-12-18T21:30:00Z'), 'Asia/Yekaterinburg'), '2026-12-19');
+  assert.equal(todayKey(new Date('2026-12-19T01:00:00Z'), 'America/New_York'), '2026-12-18');
+});
+
+test('groups by league and sorts kickoff then ID without mutating server response', () => {
+  const matches = [
+    {...example.matches[0], id: 8},
+    {...example.matches[2], id: 5},
+    {...example.matches[0], id: 2},
+  ];
+  const groups = groupMatches(matches);
+  assert.deepEqual(groups.map(group => [group.code, group.matches.map(match => match.id)]), [['PL', [2, 8]], ['BL1', [5]]]);
+  assert.deepEqual(matches.map(match => match.id), [8, 5, 2]);
+});
+
+test('empty day is declared only when schedule is known; missing and failed leagues are qualified', () => {
+  assert.equal(describeSchedule({matches: [], sync: {PL: {state: 'ok', lastSuccessAt: '2026-12-18T18:00:00Z'}}}).title, 'В этот день матчей нет');
+  assert.match(describeSchedule({matches: [], sync: example.sync}).title, /загруженных лигах/);
+  assert.equal(describeSchedule({matches: [], sync: {PL: {state: 'pending', lastSuccessAt: null}}}).title, 'Расписание загружается');
+  assert.equal(describeSchedule({matches: [], sync: {PL: {state: 'failed', lastSuccessAt: null}}}).title, 'Расписание пока недоступно');
+  assert.match(describeSchedule({matches: [], sync: {PL: {state: 'failed', lastSuccessAt: '2026-12-18T18:00:00Z'}}}).title, /сохранённом расписании/);
+});
+
+test('sync details distinguish pending, stale and first failure and use the selected zone', () => {
+  const details = syncDetails({
+    PL: {state: 'pending', lastSuccessAt: null},
+    BL1: {state: 'failed', lastSuccessAt: '2026-12-18T21:30:00Z'},
+    PD: {state: 'failed', lastSuccessAt: null},
+  }, 'Asia/Yekaterinburg');
+  assert.equal(details.find(row => row.code === 'PL').label, 'Расписание загружается');
+  assert.match(details.find(row => row.code === 'BL1').label, /Данные на .*19\.12\.2026.*02:30/);
+  assert.match(details.find(row => row.code === 'PD').label, /недоступно/);
+});
+
+test('uncertain, postponed and cancelled matches cannot display a confirmed start', () => {
+  assert.equal(matchStatus('TIMED').label, 'Начало подтверждено');
+  for (const [status, label] of [['SCHEDULED', 'Время уточняется'], ['POSTPONED', 'Перенесён'], ['CANCELLED', 'Отменён']]) {
+    assert.equal(matchStatus(status).label, label);
+    assert.equal(matchStatus(status).showTime, false);
+  }
+});
+
+test('broadcast links require HTTPS and cannot run scripts or contain credentials', () => {
+  assert.equal(safeBroadcastUrl('https://example.org/events/12345'), 'https://example.org/events/12345');
+  for (const url of ['javascript:alert(1)', 'http://example.org', 'https://user:pass@example.org', '/relative', null]) {
+    assert.equal(safeBroadcastUrl(url), null);
+  }
+});
+
+test('obsolete delayed JSON never replaces a newer selection, even if the transport ignores abort', async () => {
+  const oldJson = deferred();
+  const oldStarted = deferred();
+  const requests = [], successes = [], failures = [];
+  const loader = createScheduleLoader({
+    fetchImpl: (url, options) => {
+      requests.push({url, options});
+      if (requests.length === 1) return Promise.resolve({ok: true, json: () => {oldStarted.resolve(); return oldJson.promise;}});
+      return Promise.resolve(response({...example, date: '2026-12-20'}));
+    },
+    onSuccess: data => successes.push(data.date), onFailure: error => failures.push(error),
+  });
+  const old = loader.load(selection);
+  await oldStarted.promise;
+  await loader.load({...selection, date: '2026-12-20'});
+  oldJson.resolve(example);
+  await old;
+  assert.equal(requests[0].options.signal.aborted, true);
+  assert.deepEqual(successes, ['2026-12-20']);
+  assert.deepEqual(failures, []);
+});
+
+test('one pending selection is requested once and all-league filter is omitted', async () => {
+  const gate = deferred();
+  const requests = [], loading = [];
+  const loader = createScheduleLoader({fetchImpl: (url, options) => {requests.push({url, options}); return gate.promise;}, onLoading: value => loading.push(value), onSuccess() {}, onFailure() {}});
+  const first = loader.load(selection);
+  const duplicate = loader.load({...selection});
+  assert.equal(requests.length, 1);
+  assert.equal(loading.length, 1);
+  const params = new URL(requests[0].url, 'http://localhost').searchParams;
+  assert.equal(params.get('tz'), 'Asia/Yekaterinburg');
+  assert.equal(params.has('league'), false);
+  assert.equal(requests[0].options.cache, 'no-store');
+  gate.resolve(response(example));
+  await Promise.all([first, duplicate]);
+});
+
+test('failure and retry keep current date, zone and league; cancelled requests do not show errors', async () => {
+  const requests = [], events = [];
+  const current = {...selection, league: 'PL'};
+  const loader = createScheduleLoader({fetchImpl: (url) => {requests.push(url); return Promise.resolve(requests.length === 1 ? new Response('', {status: 503}) : response(example));}, onLoading() {}, onSuccess: () => events.push('success'), onFailure: () => events.push('failure')});
+  await loader.load(current);
+  await loader.load(current);
+  assert.deepEqual(events, ['failure', 'success']);
+  assert.equal(requests[0], requests[1]);
+  assert.equal(new URL(requests[1], 'http://localhost').searchParams.get('league'), 'PL');
+  const gate = deferred();
+  const cancelled = createScheduleLoader({fetchImpl: () => gate.promise, onSuccess: () => events.push('wrong'), onFailure: () => events.push('wrong')});
+  const pending = cancelled.load(current);
+  cancelled.cancel();
+  gate.resolve(response(example));
+  await pending;
+  assert.deepEqual(events, ['failure', 'success']);
+});

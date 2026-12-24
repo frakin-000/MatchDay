@@ -1,0 +1,10 @@
+{
+  "matches": [
+    {"id":12345,"season":{"id":2026},"competition":{"code":"PL"},"matchday":17,"status":"TIMED","homeTeam":{"name":"Команда А"},"awayTeam":{"name":"Команда Б"},"utcDate":"2026-12-18T21:30:00Z"},
+    {"id":12346,"season":{"id":2026},"competition":{"code":"PL"},"matchday":18,"status":"SCHEDULED","homeTeam":{"name":"Команда В"},"awayTeam":{"name":"Команда Г"},"utcDate":"2026-12-18T22:30:00Z"},
+    {"id":12347,"season":{"id":2026},"competition":{"code":"BL1"},"matchday":15,"status":"POSTPONED","homeTeam":{"name":"Футбольный клуб «Боруссия» с очень длинным учебным названием"},"awayTeam":{"name":"Спортивное общество «Пример команды для проверки мобильного экрана»"},"utcDate":"2026-12-18T23:30:00Z"},
+    {"id":12348,"season":{"id":2026},"competition":{"code":"SA"},"matchday":16,"status":"CANCELLED","homeTeam":{"name":"Команда Д"},"awayTeam":{"name":"Команда Е"},"utcDate":"2026-12-19T00:30:00Z"},
+    {"id":12349,"season":{"id":2026},"competition":{"code":"SA"},"matchday":16,"status":"TIMED","homeTeam":{"name":"Клуб <проверка безопасного текста>"},"awayTeam":{"name":"Команда З"},"utcDate":"2026-12-19T12:30:00Z"},
+    {"id":12350,"season":{"id":2026},"competition":{"code":"PL"},"matchday":19,"status":"TIMED","homeTeam":{"name":"Команда И"},"awayTeam":{"name":"Команда К"},"utcDate":"2026-12-21T21:30:00Z"}
+  ]
+}
