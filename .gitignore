@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 .superpowers/
 *.egg-info/
+.build/
+infra/config.local.json
+infra/state.local.json

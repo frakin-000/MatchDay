@@ -4,7 +4,6 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import date as Date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -15,19 +14,12 @@ from fastapi.staticfiles import StaticFiles
 
 from data.main import LEAGUES, normalize_schedule
 from db.memory import MemorySchedule
-from db.repository import ScheduleRepository, StorageUnavailable, timestamp_range
+from db.repository import ScheduleRepository, StorageUnavailable
 from db.ydb_store import YdbSchedule, YdbSettings
 from backend.schemas import ScheduleResponse, ErrorResponse, LeagueCode
+from backend.calendar import utc_day_range
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def utc_day_range(day: str, tz: str) -> tuple[datetime, datetime]:
-    zone = ZoneInfo(tz)
-    date = Date.fromisoformat(day)
-    start = datetime.combine(date, time.min, zone)
-    end = datetime.combine(date + timedelta(days=1), time.min, zone)
-    return timestamp_range(start.astimezone(timezone.utc), end.astimezone(timezone.utc))
 
 
 def create_app(repository: ScheduleRepository | None = None, *, demo: bool = False, ydb_settings: YdbSettings | None = None, backend_version: str | None = None, replica_id: str | None = None) -> FastAPI:

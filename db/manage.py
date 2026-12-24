@@ -24,11 +24,13 @@ def main():
     repo = None
     try:
         repo = YdbSchedule(YdbSettings.from_env())
+        repo.driver.wait(timeout=15, fail_fast=True)
         if args.action == 'schema':
             repo.initialize_schema()
-            print('Schema ready (001_initial, by_kickoff index)')
+            from db.routing import RoutingState
+            RoutingState(repo).initialize()
+            print('Schema ready (001_initial, by_kickoff index, routing_state)')
         elif args.action == 'ping':
-            repo.driver.wait(timeout=10, fail_fast=True)
             print(repo.pool.execute_with_retries('SELECT 1;')[0].rows)
         elif args.action == 'catalog':
             if args.file is None:

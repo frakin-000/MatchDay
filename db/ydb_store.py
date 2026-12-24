@@ -25,6 +25,7 @@ class YdbSettings:
     endpoint: str
     database: str
     prefix: str = 'matchday'
+    root_certificates_file: str | None = None
 
     def __post_init__(self):
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,80}', self.prefix):
@@ -37,7 +38,7 @@ class YdbSettings:
 
     @classmethod
     def from_env(cls):
-        return cls(os.getenv('YDB_ENDPOINT', 'grpc://localhost:2136'), os.getenv('YDB_DATABASE', '/local'), os.getenv('YDB_TABLE_PREFIX', 'matchday'))
+        return cls(os.getenv('YDB_ENDPOINT', 'grpc://localhost:2136'), os.getenv('YDB_DATABASE', '/local'), os.getenv('YDB_TABLE_PREFIX', 'matchday'), os.getenv('YDB_SSL_ROOT_CERTIFICATES_FILE'))
 
 
 def _aware(value):
@@ -56,7 +57,8 @@ class YdbSchedule:
         self.path = settings.database.rstrip('/') + '/' + settings.prefix
         local = urlsplit(settings.endpoint).hostname in ('localhost', '127.0.0.1', '::1')
         credentials = ydb.AnonymousCredentials() if local else ydb.credentials_from_env_variables()
-        self.driver = ydb.Driver(endpoint=settings.endpoint, database=settings.database, credentials=credentials)
+        roots = Path(settings.root_certificates_file).read_bytes() if settings.root_certificates_file and urlsplit(settings.endpoint).scheme == 'grpcs' else None
+        self.driver = ydb.Driver(endpoint=settings.endpoint, database=settings.database, credentials=credentials, root_certificates=roots)
         self.pool = ydb.QuerySessionPool(self.driver, size=5)
         self.retries = ydb.RetrySettings(max_retries=2, max_session_acquire_timeout=3, backoff_slot_duration=0.1)
 

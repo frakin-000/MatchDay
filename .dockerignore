@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+.venv
+.superpowers
+.idea
+.vscode
+**/__pycache__
+**/.pytest_cache
+tests
+docs
+plans
+.build
+infra/config.local.json
+infra/state.local.json
