@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MatchDay — расписание</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <p class="eyebrow">MATCHDAY · ЭТАП 3</p>
+  <h1>Футбол по вашему времени</h1>
+  <p id="notice" class="notice">Загрузка расписания. Ссылки example.org используются только в учебных примерах и не ведут на трансляции.</p>
+  <form id="filters">
+    <label>Дата <input id="date" type="date" required></label>
+    <label>Часовой пояс <input id="tz" required placeholder="Asia/Yekaterinburg"></label>
+    <label>Чемпионат <select id="league">
+      <option value="">Все лиги</option><option value="PL">АПЛ</option>
+      <option value="BL1">Бундеслига</option><option value="SA">Серия А</option>
+      <option value="FL1">Лига 1</option><option value="PD">Ла Лига</option>
+    </select></label>
+    <button type="submit">Показать</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="matches" aria-label="Матчи"></section>
+  <button id="next" type="button" hidden>Ближайшие матчи</button>
+  <button id="retry" type="button" hidden>Повторить</button>
+  <footer><p id="versions"></p><p id="sync"></p>Football data provided by the Football-Data.org API</footer>
+</main>
+</body>
+</html>

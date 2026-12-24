@@ -1,0 +1,7 @@
+{
+  "matches": [
+    {"id": 12345, "season": {"id": 2026}, "competition": {"code": "PL"}, "matchday": 17, "status": "TIMED", "homeTeam": {"name": "Команда А"}, "awayTeam": {"name": "Команда Б"}, "utcDate": "2026-12-18T21:30:00Z"},
+    {"id": 12346, "season": {"id": 2026}, "competition": {"code": "PL"}, "matchday": 18, "status": "TIMED", "homeTeam": {"name": "Команда В"}, "awayTeam": {"name": "Команда Г"}, "utcDate": "2026-12-18T22:30:00Z"},
+    {"id": 12347, "season": {"id": 2026}, "competition": {"code": "BL1"}, "matchday": 15, "status": "TIMED", "homeTeam": {"name": "Команда Д"}, "awayTeam": {"name": "Команда Е"}, "utcDate": "2026-12-18T23:30:00Z"}
+  ]
+}

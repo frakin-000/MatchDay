@@ -1,0 +1,8 @@
+{
+  "matches": [
+    {"matchId": 12345, "region": "RU", "provider": "Учебный вещатель (пример)", "url": "https://example.org/events/12345", "checkedOn": "2026-12-24"}
+  ],
+  "guides": [
+    {"league": "PL", "region": "RU", "provider": "Учебная программа (пример)", "url": "https://example.org/guide", "validFrom": "2026-12-19", "validTo": "2026-12-19", "sourceUrl": "https://example.org/rights", "checkedOn": "2026-12-24"}
+  ]
+}
