@@ -7,6 +7,7 @@ import re
 import ssl
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -16,6 +17,7 @@ from dotenv import dotenv_values
 
 from data.cli import configure_stdout
 from data.main import LEAGUES
+from db.deadline import Deadline
 from scripts.cloud_artifacts import build_site, function_package, gateway_spec, load_config, bucket_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,6 +138,9 @@ class Cloud:
         return ['--log-group-id', self.state['logGroupId']] if self.state.get('logGroupId') else ['--log-folder-id', self.folder]
 
     def configure_bucket(self):
+        bucket = self.yc('storage', 'bucket', 'get', '--name', self.config['bucketName'])
+        if bucket['folder_id'] != self.folder:
+            raise ValueError('Bucket must belong to matchday folder')
         subject = self.yc('iam', 'whoami')
         if isinstance(subject, str):
             ids = re.findall(r'(?<![A-Za-z0-9])[a-z0-9]{20}(?![A-Za-z0-9])', subject)
@@ -148,6 +153,46 @@ class Cloud:
         policy_file = self.work / 'bucket-policy.json'
         policy_file.write_text(json.dumps(policy), encoding='utf-8')
         self.yc('storage', 'bucket', 'update', '--name', self.config['bucketName'], '--policy-from-file', str(policy_file))
+        self.configure_bucket_reader()
+
+    def configure_bucket_reader(self):
+        """Grant access on this bucket before removing the legacy folder grant."""
+        bucket = self.yc('storage', 'bucket', 'get', '--name', self.config['bucketName'])
+        if bucket['folder_id'] != self.folder:
+            raise ValueError('Bucket must belong to matchday folder')
+        url = f'https://storage.api.cloud.yandex.net/storage/v1/buckets/{bucket["resource_id"]}'
+        subject = {'type': 'serviceAccount', 'id': self.state['accounts']['gateway']}
+        binding = {'roleId': 'storage.viewer', 'subject': subject}
+        headers = {'Authorization': 'Bearer ' + self.iam_token()}
+        deadline = Deadline(30)
+
+        def request(method, suffix, **kwargs):
+            response = requests.request(method, url + suffix, headers=headers, timeout=deadline.remaining(10), **kwargs)
+            response.raise_for_status()
+            return response.json()
+
+        def assigned():
+            token = ''
+            while True:
+                page = request('GET', ':listAccessBindings', params={'pageSize': 1000, 'pageToken': token})
+                if any(row['roleId'] == binding['roleId'] and row['subject'] == subject for row in page.get('accessBindings', [])):
+                    return True
+                token = page.get('nextPageToken')
+                if not token:
+                    return False
+
+        if not assigned():
+            operation = request('PATCH', ':updateAccessBindings', json={'accessBindingDeltas': [{'action': 'ADD', 'accessBinding': binding}]})
+            if operation.get('error'):
+                raise RuntimeError('Bucket access binding update failed; legacy access retained')
+            while not assigned():
+                time.sleep(deadline.remaining(1))
+        bindings = self.yc('resource-manager', 'folder', 'list-access-bindings', self.folder)
+        rows = bindings if isinstance(bindings, list) else bindings.get('access_bindings', [])
+        if any(row['role_id'] == 'storage.viewer' and row['subject'] == subject for row in rows):
+            self.yc('resource-manager', 'folder', 'remove-access-binding', self.folder,
+                    '--role', 'storage.viewer', '--subject', 'serviceAccount:' + subject['id'])
+        print('Gateway storage.viewer is scoped to the project bucket; legacy folder grant absent', flush=True)
 
     def resources(self):
         print('Checking project resources and scoped permissions', flush=True)
@@ -177,7 +222,6 @@ class Cloud:
             else:
                 self.grant(('resource-manager', 'folder'), self.folder, 'logging.writer', accounts[name])
         self.grant(('container', 'registry'), registry['id'], 'container-registry.images.puller', accounts['api'])
-        self.grant(('resource-manager', 'folder'), self.folder, 'storage.viewer', accounts['gateway'])
         self.configure_bucket()
         self.save()
 
@@ -351,7 +395,7 @@ class Cloud:
 def main():
     configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('all', 'resources', 'schema', 'containers', 'functions', 'catalog', 'import', 'site', 'timer', 'check'))
+    parser.add_argument('action', choices=('all', 'resources', 'schema', 'containers', 'functions', 'catalog', 'import', 'site', 'timer', 'check', 'bucket'))
     parser.add_argument('--config', required=True)
     parser.add_argument('--file', default=str(ROOT / 'data/broadcasts.ru.json'))
     args = parser.parse_args()
@@ -374,6 +418,8 @@ def main():
             cloud.import_once()
         elif args.action == 'check':
             cloud.check_replicas()
+        elif args.action == 'bucket':
+            cloud.configure_bucket()
         else:
             getattr(cloud, args.action)()
         return 0

@@ -216,3 +216,84 @@ def test_explicit_operator_credentials_cannot_be_overridden_by_dotenv(tmp_path, 
              'assert os.getenv("YDB_ANONYMOUS_CREDENTIALS") is None; '
              'assert os.environ["YDB_ACCESS_TOKEN_CREDENTIALS"] == "test-operator-iam"', str(dotenv)],
             env=env, step='credential-isolation')
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_bucket_reader_is_scoped_before_removing_only_the_gateway_folder_grant(monkeypatch, existing):
+    from scripts import cloud as module
+    cloud = object.__new__(Cloud)
+    cloud.folder = 'project-folder'
+    cloud.config = {'bucketName': 'matchday-site'}
+    cloud.state = {'accounts': {'gateway': 'gateway-sa'}}
+    cloud.iam_token = lambda: 'test-operator-iam'
+    gateway = {'type': 'serviceAccount', 'id': 'gateway-sa'}
+    binding = {'roleId': 'storage.viewer', 'subject': gateway}
+    assigned = [existing]
+    calls = []
+
+    def request(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        assert '/buckets/bucket-resource-id:' in url
+        if method == 'PATCH':
+            assert kwargs['json'] == {'accessBindingDeltas': [{'action': 'ADD', 'accessBinding': binding}]}
+            assigned[0] = True
+            data = {'done': True}
+        elif kwargs.get('params', {}).get('pageToken') == 'next':
+            data = {'accessBindings': [binding] if assigned[0] else []}
+        else:
+            data = {'accessBindings': [{'roleId': 'storage.admin', 'subject': {'type': 'userAccount', 'id': 'owner'}}], 'nextPageToken': 'next'}
+        return type('Response', (), {'raise_for_status': lambda self: None, 'json': lambda self: data})()
+
+    def cli(*args):
+        if args[:3] == ('storage', 'bucket', 'get'):
+            return {'resource_id': 'bucket-resource-id', 'folder_id': cloud.folder}
+        if args[2] == 'list-access-bindings':
+            return {'access_bindings': [{'role_id': 'storage.viewer', 'subject': gateway},
+                                        {'role_id': 'storage.viewer', 'subject': {'type': 'userAccount', 'id': 'colleague'}}]}
+        assert args == ('resource-manager', 'folder', 'remove-access-binding', cloud.folder,
+                        '--role', 'storage.viewer', '--subject', 'serviceAccount:gateway-sa')
+        assert assigned[0], 'Bucket grant must be confirmed before removing the old folder grant'
+        calls.append(('REMOVE_FOLDER',))
+        return {}
+
+    cloud.yc = cli
+    monkeypatch.setattr(module.requests, 'request', request)
+    cloud.configure_bucket_reader()
+    assert sum(row[0] == 'PATCH' for row in calls) == (0 if existing else 1)
+    assert calls[-1] == ('REMOVE_FOLDER',)
+
+
+def test_bucket_permission_failure_does_not_remove_existing_access(monkeypatch):
+    import requests
+    from scripts import cloud as module
+    cloud = object.__new__(Cloud)
+    cloud.folder = 'project-folder'
+    cloud.config = {'bucketName': 'matchday-site'}
+    cloud.state = {'accounts': {'gateway': 'gateway-sa'}}
+    cloud.iam_token = lambda: 'test-operator-iam'
+
+    def cli(*args):
+        assert args[:3] == ('storage', 'bucket', 'get'), 'Must not remove the folder grant on failure'
+        return {'resource_id': 'bucket-resource-id', 'folder_id': cloud.folder}
+
+    def request(*args, **kwargs):
+        raise requests.ConnectionError('unavailable')
+
+    cloud.yc = cli
+    monkeypatch.setattr(module.requests, 'request', request)
+    with pytest.raises(requests.ConnectionError):
+        cloud.configure_bucket_reader()
+
+
+def test_bucket_migration_rejects_another_folder_before_changing_policy():
+    cloud = object.__new__(Cloud)
+    cloud.folder = 'project-folder'
+    cloud.config = {'bucketName': 'wrong-folder-bucket'}
+
+    def cli(*args):
+        assert args == ('storage', 'bucket', 'get', '--name', 'wrong-folder-bucket'), 'No writes or IAM changes allowed before checking the bucket folder'
+        return {'folder_id': 'another-folder'}
+
+    cloud.yc = cli
+    with pytest.raises(ValueError, match='folder'):
+        cloud.configure_bucket()

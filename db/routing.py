@@ -1,14 +1,16 @@
 """Persistent round robin. A turn is committed before the HTTP request begins."""
 
+import time
+
 import ydb
 
 from db.repository import StorageUnavailable
+from db.deadline import Deadline
 
 
 class RoutingState:
     def __init__(self, repository):
         self.repository = repository
-        self.retries = ydb.RetrySettings(max_retries=12, max_session_acquire_timeout=3, backoff_slot_duration=0.05)
 
     def initialize(self):
         repo = self.repository
@@ -21,18 +23,31 @@ class RoutingState:
                 repo._rows(tx, "UPSERT INTO `{{prefix}}/routing_state` (route,next_replica) VALUES ('matches','A');")
         repo._run(operation)
 
-    def take(self):
+    def take(self, *, deadline=None, sleep=time.sleep):
         repo = self.repository
-
-        def operation(tx):
-            rows = repo._rows(tx, "SELECT next_replica FROM `{{prefix}}/routing_state` WHERE route='matches';")
-            if not rows or rows[0]['next_replica'] not in ('A', 'B'):
-                raise StorageUnavailable('Routing state is not initialized')
-            selected = rows[0]['next_replica']
-            repo._rows(tx, "UPDATE `{{prefix}}/routing_state` SET next_replica=$next WHERE route='matches';",
-                       {'next': ('B' if selected == 'A' else 'A', ydb.PrimitiveType.Utf8)})
-            return selected
+        deadline = deadline or Deadline(10)
         try:
-            return repo.pool.retry_tx_sync(operation, retry_settings=self.retries)
+            repo.driver.wait(timeout=deadline.remaining(3), fail_fast=False)
+            for attempt in range(13):
+                try:
+                    with repo.pool.checkout(timeout=deadline.remaining(3)) as session:
+                        query, values = repo._sql('''
+                            UPDATE `{{prefix}}/routing_state`
+                            SET next_replica = CASE next_replica WHEN $a THEN $b WHEN $b THEN $a ELSE next_replica END
+                            WHERE route='matches';
+                            SELECT next_replica FROM `{{prefix}}/routing_state` WHERE route='matches';''',
+                            {'a': ('A', ydb.PrimitiveType.Utf8), 'b': ('B', ydb.PrimitiveType.Utf8)})
+                        # One serializable, auto-committed RPC: no unbounded begin/commit/rollback calls.
+                        tx = session.transaction()
+                        rows = [row for part in tx.execute(query, values, commit_tx=True,
+                                settings=ydb.BaseRequestSettings().with_timeout(deadline.remaining(3))) for row in part.rows]
+                        if not rows or rows[0]['next_replica'] not in ('A', 'B'):
+                            raise StorageUnavailable('Routing state is not initialized')
+                        return 'A' if rows[0]['next_replica'] == 'B' else 'B'
+                except ydb.Aborted:
+                    # Only confirmed aborts are retried; an ambiguous commit must not spend a second turn.
+                    if attempt == 12:
+                        raise
+                    sleep(deadline.remaining(0.05))
         except (ydb.Error, TimeoutError) as exc:
             raise StorageUnavailable('Routing state unavailable') from exc

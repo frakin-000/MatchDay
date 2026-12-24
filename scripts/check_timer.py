@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--config', required=True)
     args = parser.parse_args()
     cloud = Cloud(args.config)
+    cloud.discover()
     trigger = next(row for row in cloud.yc('serverless', 'trigger', 'list') if row['name'] == cloud.prefix + '-import-timer')
     os.environ.update(cloud.operator_environment())
     repository = YdbSchedule(YdbSettings.from_env())

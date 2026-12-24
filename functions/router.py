@@ -3,14 +3,17 @@
 import json
 import os
 import re
+import time
 from zoneinfo import ZoneInfoNotFoundError
 
 import requests
+from urllib3.util import Timeout
 
 from backend.calendar import utc_day_range
 from data.main import LEAGUES
 from db.repository import StorageUnavailable
 from db.routing import RoutingState
+from db.deadline import Deadline
 from db.ydb_store import YdbSchedule, YdbSettings
 
 _repository = None
@@ -21,7 +24,7 @@ def reply(status, message):
             'isBase64Encoded': False, 'body': json.dumps({'detail': message}, ensure_ascii=False)}
 
 
-def route_request(event, context, state, urls, *, send=requests.get):
+def route_request(event, context, state, urls, *, send=requests.get, clock=time.monotonic):
     if event.get('httpMethod') != 'GET':
         return reply(405, 'Метод не поддерживается.')
     if event.get('path') != '/api/matches':
@@ -38,16 +41,21 @@ def route_request(event, context, state, urls, *, send=requests.get):
     except (ValueError, ZoneInfoNotFoundError, OverflowError, TypeError):
         return reply(422, 'Неверные дата, часовой пояс или лига.')
     try:
+        remaining = getattr(context, 'get_remaining_time_in_millis', lambda: 60000)() / 1000
+        deadline = Deadline(min(50, remaining - 2), clock=clock)
         token = context.token['access_token']
         if not token:
             raise ValueError()
-        selected = state.take()
+        selected = state.take(deadline=deadline.capped(10))
+        remaining = deadline.remaining()
         response = send(urls[selected].rstrip('/') + '/api/matches',
                         params={key: params[key] for key in ('date', 'tz', 'league') if key in params},
-                        headers={'Authorization': f'Bearer {token}'}, timeout=(5, 40), allow_redirects=False)
+                        headers={'Authorization': f'Bearer {token}'},
+                        timeout=Timeout(total=remaining, connect=min(5, remaining), read=remaining), allow_redirects=False)
+        deadline.remaining()
         return {'statusCode': response.status_code, 'headers': {'Content-Type': 'application/json', 'Cache-Control': 'no-store'},
                 'isBase64Encoded': False, 'body': response.content.decode('utf-8')}
-    except (StorageUnavailable, requests.RequestException, KeyError, AttributeError, ValueError):
+    except (StorageUnavailable, requests.RequestException, TimeoutError, KeyError, AttributeError, ValueError):
         return reply(503, 'Расписание временно недоступно. Повторите запрос позже.')
 
 

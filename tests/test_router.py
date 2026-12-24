@@ -1,6 +1,8 @@
 import json
 import os
 import uuid
+import time
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
@@ -55,7 +57,7 @@ class Counter:
         self.turns = iter(('A', 'B', 'A'))
         self.count = 0
 
-    def take(self):
+    def take(self, **kwargs):
         self.count += 1
         return next(self.turns)
 
@@ -104,5 +106,109 @@ def test_transport_and_counter_failure_are_safe_and_not_retried_on_another_repli
     assert result['statusCode'] == 503
     assert state.count == 1
     assert 'test-iam' not in result['body'] and 'internals' not in result['body']
-    state.take = lambda: (_ for _ in ()).throw(StorageUnavailable('private endpoint'))
+    state.take = lambda **kwargs: (_ for _ in ()).throw(StorageUnavailable('private endpoint'))
     assert route_request(event(), context, state, {})['statusCode'] == 503
+
+
+def test_router_shares_remaining_budget_between_counter_and_http():
+    now = [100.0]
+    seen = []
+
+    class SlowCounter:
+        def take(self, **kwargs):
+            now[0] += 8
+            return 'A'
+
+    def send(url, **kwargs):
+        seen.append(kwargs['timeout'])
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b'{}'
+        return response
+
+    context = SimpleNamespace(token={'access_token': 'test-iam'}, get_remaining_time_in_millis=lambda: 12000)
+    result = route_request(event(), context, SlowCounter(), {'A': 'https://a.example'}, send=send, clock=lambda: now[0])
+    assert result['statusCode'] == 200
+    assert seen[0].total == pytest.approx(2)
+
+
+def test_exhausted_router_budget_does_not_invoke_a_replica():
+    now = [0.0]
+
+    class SlowCounter:
+        def take(self, **kwargs):
+            now[0] += 11
+            return 'A'
+
+    def send(*args, **kwargs):
+        pytest.fail('A replica must not be invoked after the deadline')
+
+    context = SimpleNamespace(token={'access_token': 'test-iam'}, get_remaining_time_in_millis=lambda: 12000)
+    result = route_request(event(), context, SlowCounter(), {'A': 'https://a.example'}, send=send, clock=lambda: now[0])
+    assert result['statusCode'] == 503
+    assert result['headers']['Cache-Control'] == 'no-store'
+
+
+def test_routing_conflict_retries_stop_at_the_shared_deadline():
+    import ydb
+    from db.deadline import Deadline
+    now = [0.0]
+    attempts = []
+
+    @contextmanager
+    def checkout(timeout):
+        attempts.append(timeout)
+        now[0] += min(timeout, 0.4)
+        raise ydb.Aborted('conflict')
+        yield
+
+    repo = SimpleNamespace(driver=SimpleNamespace(wait=lambda **kwargs: None), pool=SimpleNamespace(checkout=checkout))
+    with pytest.raises(StorageUnavailable):
+        RoutingState(repo).take(deadline=Deadline(1, clock=lambda: now[0]), sleep=lambda delay: now.__setitem__(0, now[0] + delay))
+    assert len(attempts) <= 3
+    assert now[0] <= 1
+
+
+def test_exhausted_real_ydb_pool_returns_before_the_request_deadline(counter):
+    from db.deadline import Deadline
+    repo = counter.repository
+    sessions = [repo.pool.acquire(timeout=3) for _ in range(5)]
+    started = time.monotonic()
+    try:
+        with pytest.raises(StorageUnavailable):
+            counter.take(deadline=Deadline(0.1))
+        assert time.monotonic() - started < 1
+    finally:
+        for session in sessions:
+            repo.pool.release(session)
+
+
+def test_slow_http_replica_returns_control_before_platform_timeout():
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class SlowHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            time.sleep(0.5)
+            try:
+                self.send_response(200)
+                self.end_headers()
+            except OSError:
+                pass
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), SlowHandler)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        context = SimpleNamespace(token={'access_token': 'local-test-iam'}, get_remaining_time_in_millis=lambda: 2200)
+        started = time.monotonic()
+        result = route_request(event(), context, Counter(), {'A': f'http://127.0.0.1:{server.server_port}'})
+        assert result['statusCode'] == 503
+        assert time.monotonic() - started < 1
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=1)
