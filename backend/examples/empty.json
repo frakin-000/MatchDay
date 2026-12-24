@@ -1,0 +1,37 @@
+{
+  "status": 200,
+  "headers": {
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "date": "2026-12-18",
+    "tz": "Asia/Yekaterinburg",
+    "matches": [],
+    "nextMatchDate": "2026-12-19",
+    "sync": {
+      "PL": {
+        "lastSuccessAt": "2026-12-24T08:18:05.734339Z",
+        "state": "ok"
+      },
+      "BL1": {
+        "lastSuccessAt": "2026-12-24T08:18:05.915457Z",
+        "state": "ok"
+      },
+      "SA": {
+        "lastSuccessAt": null,
+        "state": "pending"
+      },
+      "FL1": {
+        "lastSuccessAt": null,
+        "state": "pending"
+      },
+      "PD": {
+        "lastSuccessAt": null,
+        "state": "pending"
+      }
+    },
+    "backendVersion": "plan4-check",
+    "replicaId": "A",
+    "dataMode": "ydb"
+  }
+}

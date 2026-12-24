@@ -178,3 +178,42 @@ def test_schema_repairs_missing_objects_without_dropping_matches(store):
     store.pool.execute_with_retries(f'ALTER TABLE `{store.path}/matches` DROP INDEX by_kickoff;')
     store.initialize_schema()
     assert store.read_schedule(START, END, ('PL',))[0][0].match_id == 12345
+
+
+@pytest.mark.parametrize('day,start,end', [
+    ('2026-03-29', '2026-03-28T23:00:00+00:00', '2026-03-29T22:00:00+00:00'),
+    ('2026-10-25', '2026-10-24T22:00:00+00:00', '2026-10-25T23:00:00+00:00'),
+])
+def test_api_dst_boundaries_sorting_and_unknown_kickoff(store, day, start, end):
+    one = rows()[0]
+    store.import_league('PL', [
+        replace(one, match_id=3, kickoff_utc=datetime.fromisoformat(start)),
+        replace(one, match_id=1, kickoff_utc=datetime.fromisoformat(start)),
+        replace(one, match_id=2, kickoff_utc=datetime.fromisoformat(end) - timedelta(microseconds=1)),
+        replace(one, match_id=4, kickoff_utc=datetime.fromisoformat(end)),
+        replace(one, match_id=5, kickoff_utc=None),
+    ])
+    with TestClient(create_app(store)) as client:
+        result = client.get('/api/matches', params={'date': day, 'tz': 'Europe/Berlin', 'league': 'PL'})
+        assert result.status_code == 200 and result.headers['cache-control'] == 'no-store'
+        assert [row['id'] for row in result.json()['matches']] == [1, 3, 2]
+
+
+def test_api_reports_failure_before_first_success_with_other_leagues_pending(store):
+    store.record_failure('PL', ATTEMPT, 'HTTP 401')
+    store.import_league('BL1', [rows()[2]])
+    with TestClient(create_app(store)) as client:
+        data = client.get('/api/matches', params={'date': '2026-12-19', 'tz': 'Asia/Yekaterinburg'}).json()
+        assert data['sync']['PL'] == {'lastSuccessAt': None, 'state': 'failed'}
+        assert data['sync']['BL1']['state'] == 'ok'
+        assert data['sync']['PD'] == {'lastSuccessAt': None, 'state': 'pending'}
+        assert set(data['sync']) == {'PL', 'BL1', 'SA', 'FL1', 'PD'}
+
+
+def test_api_can_query_skipped_local_date_as_empty_interval(store):
+    store.import_league('PL', [replace(rows()[0], kickoff_utc=datetime(2011, 12, 30, 10, tzinfo=timezone.utc))])
+    with TestClient(create_app(store)) as client:
+        response = client.get('/api/matches', params={'date': '2011-12-30', 'tz': 'Pacific/Apia'})
+        assert response.status_code == 200
+        assert response.json()['matches'] == []
+        assert response.json()['nextMatchDate'] == '2011-12-31'

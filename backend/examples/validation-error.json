@@ -1,0 +1,9 @@
+{
+  "status": 422,
+  "headers": {
+    "Cache-Control": "no-store"
+  },
+  "body": {
+    "detail": "Неверные параметры запроса: проверьте date (YYYY-MM-DD), tz (зона IANA) и league."
+  }
+}

@@ -35,7 +35,9 @@ def timestamp_range(start: datetime, end: datetime) -> tuple[datetime, datetime]
     start, end = utc(start), utc(end)
     minimum = datetime(1970, 1, 1, tzinfo=timezone.utc)
     maximum = datetime(2106, 1, 1, tzinfo=timezone.utc)
-    if not minimum <= start < end < maximum:
+    # A time-zone transition can skip a whole local date (e.g. Pacific/Apia).
+    # Its two UTC boundaries coincide and describe a valid empty interval.
+    if not minimum <= start <= end < maximum:
         raise ValueError('UTC day boundaries are outside the YDB Timestamp range')
     return start, end
 
