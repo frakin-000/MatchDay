@@ -1,0 +1,2007 @@
+{
+  "verifiedAtUtc": "2026-12-25T07:21:00.862892+00:00",
+  "folderId": "b1gmcif8um82g22bfu1e",
+  "project": "folder__b1gmcif8um82g22bfu1e",
+  "logs": {
+    "url": "https://monium.yandex.cloud/projects/folder__b1gmcif8um82g22bfu1e/logs",
+    "selectedRange": "Last day; UI timezone Asia/Yekaterinburg UTC+05:00",
+    "functionService": "__serverless-functions__",
+    "containerService": "__serverless-containers__",
+    "gatewayService": "__serverless-apigateway__",
+    "importerResourceId": "d4e9bn9i98m7n2dto680",
+    "routerResourceId": "d4emgr0j3jgc0i481em8",
+    "completions": [
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.623",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 3.858,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 3.753,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 4.404,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 5.541,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 5.396,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 3.814,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.899",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 4.082,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.425",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 3.539,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "event": "import_complete",
+          "durationSeconds": 5.633,
+          "memoryLimitMb": 512,
+          "version": "0.6.0"
+        }
+      }
+    ],
+    "leagueResults": [
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.623",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:48:35.581564Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.623",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:48:34.777366Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.623",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:48:34.117647Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.623",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:48:33.374335Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:48:35.622",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:48:32.695538Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:38:27.694244Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:38:26.874281Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:38:26.205254Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:38:25.437698Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:38:27.743",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:38:24.838440Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:00:33.796551Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:00:32.943365Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:00:32.236178Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:00:31.511953Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 11:00:33.838",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T06:00:30.866564Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T00:00:29.068041Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T00:00:28.089497Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T00:00:27.070000Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T00:00:26.228935Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-25 05:00:29.109",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-25T00:00:25.433958Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T18:00:30.635946Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T18:00:29.706963Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T18:00:28.903779Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T18:00:27.826091Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 23:00:30.686",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T18:00:27.136625Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T14:11:17.593115Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T14:11:16.757126Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T14:11:16.134534Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T14:11:15.337307Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 19:11:17.632",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T14:11:14.690067Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.899",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:30:17.857297Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.899",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:30:16.978518Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.899",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:30:16.300141Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.899",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:30:15.632117Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:30:17.898",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:30:14.848511Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.425",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:17:21.382952Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.425",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:17:20.737961Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.424",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:17:20.098524Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.424",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:17:19.390433Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:17:21.424",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:17:18.745281Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:10:07.118458Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:10:05.967048Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:10:05.137658Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:10:04.103166Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 18:10:07.165",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 0,
+          "lastSuccessAt": "2026-12-24T13:10:02.906014Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 17:50:30.374",
+        "message": {
+          "league": "PD",
+          "received": 380,
+          "changed": 380,
+          "lastSuccessAt": "2026-12-24T12:50:30.323537Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 17:50:30.374",
+        "message": {
+          "league": "FL1",
+          "received": 306,
+          "changed": 306,
+          "lastSuccessAt": "2026-12-24T12:50:29.312889Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 17:50:30.374",
+        "message": {
+          "league": "SA",
+          "received": 380,
+          "changed": 380,
+          "lastSuccessAt": "2026-12-24T12:50:28.627109Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 17:50:30.374",
+        "message": {
+          "league": "BL1",
+          "received": 306,
+          "changed": 306,
+          "lastSuccessAt": "2026-12-24T12:50:27.905213Z",
+          "state": "ok",
+          "error": null
+        }
+      },
+      {
+        "displayedAtUtcPlus05": "2026-12-24 17:50:30.374",
+        "message": {
+          "league": "PL",
+          "received": 380,
+          "changed": 380,
+          "lastSuccessAt": "2026-12-24T12:50:27.084058Z",
+          "state": "ok",
+          "error": null
+        }
+      }
+    ],
+    "routerScheduleFailedSearch": {
+      "message": "*schedule_failed*",
+      "result": "No logs found"
+    },
+    "routerErrorLevelSearch": {
+      "rows": 6,
+      "content": "pip update notices during deployment builds"
+    },
+    "containerErrorLevelSearch": {
+      "result": "No logs found"
+    },
+    "containerDelivery": {
+      "observed": [
+        "START",
+        "END",
+        "REPORT",
+        "Uvicorn startup/shutdown"
+      ],
+      "exampleReport": {
+        "displayedAtUtcPlus05": "2026-12-25 11:54:48.588",
+        "durationMs": 149.111,
+        "memorySizeMb": 256,
+        "maxMemoryUsedMb": 166
+      }
+    },
+    "gateway503": {
+      "occurredAtUtc": "2026-12-25T06:06:09.098Z",
+      "method": "GET",
+      "path": "/api/matches?date=2026-12-26&tz=Asia%2FYekaterinburg",
+      "exceptionCorrelation": "Not established: old router version did not emit schedule_failed"
+    }
+  },
+  "measurement": {
+    "method": "Separate operations, fresh SDK session per read; 55-second gaps; only Monium reads in between; no concurrent application traffic was generated by this check",
+    "endpoint": "https://monitoring.api.cloud.yandex.net/monitoring/v2/data/read",
+    "folderIdParameter": "b1gmcif8um82g22bfu1e",
+    "fromTime": "2026-12-25T07:06:00Z",
+    "toTime": "2026-12-25T07:12:00Z",
+    "interpretation": "Approximate API RU = sum(nonzero api.units.consumed_per_second samples * 15 seconds). Metric export is delayed. Values are estimates, not an invoice. resources.request_units.consumed_total differs and is preserved separately without assuming equivalence.",
+    "operations": [
+      {
+        "case": "gameDay",
+        "startedAtUtc": "2026-12-25T07:07:33.584914+00:00",
+        "finishedAtUtc": "2026-12-25T07:07:35.349641+00:00",
+        "outcome": {
+          "date": "2026-12-19",
+          "replica": "A",
+          "matches": 17,
+          "reportedRU": "144",
+          "rpc": [
+            {
+              "case": "setup",
+              "method": "ListEndpoints",
+              "ru": null,
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "CreateSession",
+              "ru": null,
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "24",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "BeginTransaction",
+              "ru": "0",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "24",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "21",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "32",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "43",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "CommitTransaction",
+              "ru": "0",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "AttachSession",
+              "ru": null,
+              "status": "CANCELLED"
+            },
+            {
+              "case": "setup",
+              "method": "DeleteSession",
+              "ru": null,
+              "status": "OK"
+            }
+          ]
+        },
+        "moniumApiEstimate": {
+          "pointAtUtc": "2026-12-25T07:08:00+00:00",
+          "unitsPerSecond": 9.600283186248147,
+          "intervalSeconds": 15,
+          "approximateRU": 144.004
+        }
+      },
+      {
+        "case": "emptyDay",
+        "startedAtUtc": "2026-12-25T07:08:30.355699+00:00",
+        "finishedAtUtc": "2026-12-25T07:08:31.467078+00:00",
+        "outcome": {
+          "date": "2099-01-01",
+          "replica": "B",
+          "matches": 0,
+          "reportedRU": "102",
+          "rpc": [
+            {
+              "case": "setup",
+              "method": "ListEndpoints",
+              "ru": null,
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "CreateSession",
+              "ru": null,
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "27",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "BeginTransaction",
+              "ru": "0",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "24",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "29",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "ExecuteQuery",
+              "ru": "22",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "CommitTransaction",
+              "ru": "0",
+              "status": "OK"
+            },
+            {
+              "case": "setup",
+              "method": "AttachSession",
+              "ru": null,
+              "status": "CANCELLED"
+            },
+            {
+              "case": "setup",
+              "method": "DeleteSession",
+              "ru": null,
+              "status": "OK"
+            }
+          ]
+        },
+        "moniumApiEstimate": {
+          "pointAtUtc": "2026-12-25T07:09:00+00:00",
+          "unitsPerSecond": 6.802035526306847,
+          "intervalSeconds": 15,
+          "approximateRU": 102.031
+        }
+      },
+      {
+        "case": "import",
+        "startedAtUtc": "2026-12-25T07:09:26.473652+00:00",
+        "finishedAtUtc": "2026-12-25T07:09:34.034756+00:00",
+        "outcome": {
+          "statusCode": 200,
+          "headers": {
+            "X-MatchDay-Import-Duration-Seconds": "3.827",
+            "X-MatchDay-Import-Memory-Mb": "512",
+            "X-MatchDay-YDB-Reported-RU": "1774",
+            "X-MatchDay-YDB-Cost-Coverage": "partial"
+          },
+          "body": "[{\"league\": \"PL\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T07:09:31.080959Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"BL1\", \"received\": 306, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T07:09:31.707806Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"SA\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T07:09:32.426733Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"FL1\", \"received\": 306, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T07:09:33.095371Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"PD\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T07:09:33.895331Z\", \"state\": \"ok\", \"error\": null}]"
+        },
+        "moniumApiEstimate": {
+          "pointAtUtc": "2026-12-25T07:10:00+00:00",
+          "unitsPerSecond": 118.56016986347504,
+          "intervalSeconds": 15,
+          "approximateRU": 1778.403
+        }
+      }
+    ],
+    "metrics": {
+      "api.units.consumed_per_second": {
+        "query": "api.units.consumed_per_second{service=\"ydb\"}",
+        "downsampling": {
+          "disabled": true
+        },
+        "series": [
+          {
+            "name": "api.units.consumed_per_second",
+            "type": "DGAUGE",
+            "labels": {
+              "api": "ydb",
+              "database.serverless": "matchday",
+              "service": "ydb"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798181730000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182480000,
+                "value": 9.600283186248147
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 6.802035526306847
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 118.56016986347504
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      "resources.request_units.consumed_total": {
+        "query": "resources.request_units.consumed_total{service=\"ydb\"}",
+        "downsampling": {
+          "disabled": true
+        },
+        "series": [
+          {
+            "name": "resources.request_units.consumed_total",
+            "type": "RATE",
+            "labels": {
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 9.866666666666665
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 7.066666666666666
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 68.46666666666667
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      "resources.request_units.consumed": {
+        "query": "resources.request_units.consumed{service=\"ydb\"}",
+        "downsampling": {
+          "disabled": true
+        },
+        "series": [
+          {
+            "name": "resources.request_units.consumed",
+            "type": "RATE",
+            "labels": {
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "category": "DocumentAPI"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "resources.request_units.consumed",
+            "type": "RATE",
+            "labels": {
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "category": "Topic"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "resources.request_units.consumed",
+            "type": "RATE",
+            "labels": {
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "category": "Generic"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 9.866666666666665
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 7.066666666666666
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 68.46666666666667
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      "api.grpc.response.count": {
+        "query": "api.grpc.response.count{service=\"ydb\"}",
+        "downsampling": {
+          "disabled": true
+        },
+        "series": [
+          {
+            "name": "api.grpc.response.count",
+            "type": "RATE",
+            "labels": {
+              "method": "ExecuteQuery",
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "api_service": "query",
+              "status": "SUCCESS"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.3333333333333333
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.26666666666666666
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 1.0
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "api.grpc.response.count",
+            "type": "RATE",
+            "labels": {
+              "method": "CommitTransaction",
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "api_service": "query",
+              "status": "SUCCESS"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.3333333333333333
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "api.grpc.response.count",
+            "type": "RATE",
+            "labels": {
+              "method": "CreateSession",
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "api_service": "query",
+              "status": "SUCCESS"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "api.grpc.response.count",
+            "type": "RATE",
+            "labels": {
+              "method": "BeginTransaction",
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "api_service": "query",
+              "status": "SUCCESS"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.3333333333333333
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          },
+          {
+            "name": "api.grpc.response.count",
+            "type": "RATE",
+            "labels": {
+              "method": "DeleteSession",
+              "database.serverless": "matchday",
+              "database_path": "/ru-central1/b1gghdupu4rdnd5frrb0/etnpl6pf0dcuqlou8pf1",
+              "service": "ydb",
+              "api_service": "query",
+              "status": "SUCCESS"
+            },
+            "precedingPoint": {
+              "timestampMs": 1798182345000,
+              "value": 0.0
+            },
+            "points": [
+              {
+                "timestampMs": 1798182360000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182375000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182390000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182405000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182420000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182435000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182450000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182465000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182480000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182495000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182510000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182525000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182540000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182555000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182570000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182585000,
+                "value": 0.06666666666666667
+              },
+              {
+                "timestampMs": 1798182600000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182615000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182630000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182645000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182660000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182675000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182690000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182705000,
+                "value": 0.0
+              },
+              {
+                "timestampMs": 1798182720000,
+                "value": 0.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "nonSuccessGrpcResponsesInWindow": "No nonzero samples",
+    "expectedSuccessfulExecuteQueryCounts": [
+      5,
+      4,
+      15
+    ]
+  }
+}
