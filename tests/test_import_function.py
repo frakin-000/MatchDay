@@ -20,3 +20,20 @@ def test_import_reports_duration_and_memory_without_exposing_provider_token(monk
     assert metrics['memoryLimitMb'] == 512
     assert metrics['durationSeconds'] >= 0
     assert closed == [True]
+
+
+def test_private_import_can_report_server_ru_without_changing_summary_contract(monkeypatch):
+    from contextlib import contextmanager
+
+    @contextmanager
+    def measure():
+        yield SimpleNamespace(records=[{'method': 'ExecuteQuery', 'ru': '2', 'status': 'OK'}])
+
+    monkeypatch.setenv('FOOTBALL_DATA_TOKEN', 'private-provider-token')
+    monkeypatch.setattr(import_schedule, 'measure_cost', measure, raising=False)
+    monkeypatch.setattr(import_schedule, 'YdbSchedule', lambda *args: SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(import_schedule, 'run_sync', lambda *args: {'PL': ImportResult(1, 0, None, 'ok')})
+    result = import_schedule.handler({'measureRU': True}, SimpleNamespace(memory_limit_in_mb=512))
+    assert result['headers']['X-MatchDay-YDB-Reported-RU'] == '2'
+    assert result['headers']['X-MatchDay-YDB-Cost-Coverage'] == 'complete'
+    assert isinstance(json.loads(result['body']), list)

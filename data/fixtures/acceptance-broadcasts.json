@@ -1,0 +1,7 @@
+{
+  "matches": [{"matchId":12345,"region":"RU","provider":"Учебное событие","url":"https://example.org/events/12345","checkedOn":"2026-12-18"}],
+  "guides": [
+    {"league":"PL","region":"RU","provider":"Учебная программа","url":"https://example.org/guide","validFrom":"2026-12-19","validTo":"2026-12-19","sourceUrl":"https://example.org/rights","checkedOn":"2026-12-18"},
+    {"league":"BL1","region":"RU","provider":"Истёкшая программа","url":"https://example.org/expired","validFrom":"2026-12-16","validTo":"2026-12-17","sourceUrl":"https://example.org/rights","checkedOn":"2026-12-16"}
+  ]
+}

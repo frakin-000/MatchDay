@@ -212,3 +212,32 @@ def test_slow_http_replica_returns_control_before_platform_timeout():
         server.shutdown()
         server.server_close()
         worker.join(timeout=1)
+
+
+def test_session_expiring_after_checkout_is_replaced_without_losing_a_turn(counter, monkeypatch):
+    checkout = counter.repository.pool.checkout
+    expired = []
+
+    @contextmanager
+    def expiry_race(timeout):
+        with checkout(timeout) as session:
+            if not expired:
+                # The attach stream can invalidate a previously active session after checkout.
+                session._close_session(invalidate=True, reason='test-expiry')
+                expired.append(True)
+            yield session
+
+    monkeypatch.setattr(counter.repository.pool, 'checkout', expiry_race)
+    assert counter.take() == 'A'
+    assert counter.take() == 'B'
+
+
+def test_router_failure_records_stage_without_credentials_or_exception_text(capsys):
+    state = Counter()
+    state.take = lambda **kwargs: (_ for _ in ()).throw(StorageUnavailable('private-token-and-endpoint'))
+    context = SimpleNamespace(token={'access_token': 'private-iam-token'}, request_id='request-test')
+    assert route_request(event(), context, state, {})['statusCode'] == 503
+    output = capsys.readouterr().out
+    assert 'private-token' not in output and 'private-iam' not in output
+    record = json.loads(output)
+    assert record['stage'] == 'routing' and record['requestId'] == 'request-test'

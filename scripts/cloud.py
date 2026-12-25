@@ -114,25 +114,15 @@ class Cloud:
         self.state['functions'] = {name: {**self.state.get('functions', {}).get(name, {}), 'id': row['id']}
                                     for name, suffix in (('router', 'router'), ('import_schedule', 'import'))
                                     for row in functions if row['name'] == self.prefix + '-' + suffix}
-        try:
-            self.state['logGroupId'] = next((row['id'] for row in self.yc('logging', 'group', 'list') if row['name'] == self.prefix), None)
-        except RuntimeError as exc:
-            if 'Unavailable' not in str(exc):
-                raise
-            self.state['logGroupId'] = None
+        self.configure_logging()
         self.save()
 
     def configure_logging(self):
-        try:
-            log = self.ensure(('logging', 'group'), self.prefix, '--retention-period', '72h')
-            self.state['logGroupId'] = log['id']
-            self.state.pop('loggingNote', None)
-        except RuntimeError as exc:
-            if 'Unavailable' not in str(exc):
-                raise
-            self.state['logGroupId'] = None
-            self.state['loggingNote'] = 'Cloud Logging control plane unavailable; default folder logging remains enabled, retention unverified.'
-            print('Cloud Logging unavailable: keeping enabled default folder logging; verify retention after recovery.', flush=True)
+        # New customers use Monium; Cloud Logging's retired read/write APIs return Unavailable.
+        # Resource log delivery remains enabled with the documented folder integration.
+        self.state.update(logGroupId=None, loggingBackend='monium', logProject='folder__' + self.folder)
+        self.state.pop('loggingNote', None)
+        print('Resource logs: https://monium.yandex.cloud/projects/' + self.state['logProject'] + '/logs', flush=True)
 
     def log_options(self):
         return ['--log-group-id', self.state['logGroupId']] if self.state.get('logGroupId') else ['--log-folder-id', self.folder]

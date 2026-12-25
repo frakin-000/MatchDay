@@ -44,8 +44,9 @@ class RoutingState:
                         if not rows or rows[0]['next_replica'] not in ('A', 'B'):
                             raise StorageUnavailable('Routing state is not initialized')
                         return 'A' if rows[0]['next_replica'] == 'B' else 'B'
-                except ydb.Aborted:
-                    # Only confirmed aborts are retried; an ambiguous commit must not spend a second turn.
+                except (ydb.Aborted, ydb.BadSession, ydb.SessionExpired):
+                    # These statuses guarantee no committed turn. The SDK invalidates a dead session,
+                    # so checkout obtains a replacement; ambiguous commit errors are never retried.
                     if attempt == 12:
                         raise
                     sleep(deadline.remaining(0.05))

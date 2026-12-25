@@ -1,0 +1,10 @@
+{
+  "statusCode": 200,
+  "headers": {
+    "X-MatchDay-Import-Duration-Seconds": "3.858",
+    "X-MatchDay-Import-Memory-Mb": "512",
+    "X-MatchDay-YDB-Reported-RU": "1775",
+    "X-MatchDay-YDB-Cost-Coverage": "partial"
+  },
+  "body": "[{\"league\": \"PL\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T06:48:32.695538Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"BL1\", \"received\": 306, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T06:48:33.374335Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"SA\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T06:48:34.117647Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"FL1\", \"received\": 306, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T06:48:34.777366Z\", \"state\": \"ok\", \"error\": null}, {\"league\": \"PD\", \"received\": 380, \"changed\": 0, \"lastSuccessAt\": \"2026-12-25T06:48:35.581564Z\", \"state\": \"ok\", \"error\": null}]"
+}

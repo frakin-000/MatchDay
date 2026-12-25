@@ -40,6 +40,8 @@ def route_request(event, context, state, urls, *, send=requests.get, clock=time.
         utc_day_range(params['date'], params['tz'])
     except (ValueError, ZoneInfoNotFoundError, OverflowError, TypeError):
         return reply(422, 'Неверные дата, часовой пояс или лига.')
+    stage, selected = 'routing', None
+    started = clock()
     try:
         remaining = getattr(context, 'get_remaining_time_in_millis', lambda: 60000)() / 1000
         deadline = Deadline(min(50, remaining - 2), clock=clock)
@@ -47,6 +49,7 @@ def route_request(event, context, state, urls, *, send=requests.get, clock=time.
         if not token:
             raise ValueError()
         selected = state.take(deadline=deadline.capped(10))
+        stage = 'replica'
         remaining = deadline.remaining()
         response = send(urls[selected].rstrip('/') + '/api/matches',
                         params={key: params[key] for key in ('date', 'tz', 'league') if key in params},
@@ -55,7 +58,10 @@ def route_request(event, context, state, urls, *, send=requests.get, clock=time.
         deadline.remaining()
         return {'statusCode': response.status_code, 'headers': {'Content-Type': 'application/json', 'Cache-Control': 'no-store'},
                 'isBase64Encoded': False, 'body': response.content.decode('utf-8')}
-    except (StorageUnavailable, requests.RequestException, TimeoutError, KeyError, AttributeError, ValueError):
+    except (StorageUnavailable, requests.RequestException, TimeoutError, KeyError, AttributeError, ValueError) as exc:
+        print(json.dumps({'event': 'schedule_failed', 'stage': stage, 'replica': selected,
+                          'errorType': type(exc).__name__, 'requestId': getattr(context, 'request_id', None),
+                          'elapsedSeconds': round(clock() - started, 3)}))
         return reply(503, 'Расписание временно недоступно. Повторите запрос позже.')
 
 

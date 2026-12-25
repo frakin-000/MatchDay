@@ -6,9 +6,25 @@ import time
 
 from data.sync import SyncSettings, print_summary, run_sync, summary
 from db.ydb_store import YdbSchedule, YdbSettings
+from db.cost import measure_cost, reported_total
 
 
 def handler(event, context):
+    if isinstance(event, dict) and event.get('measureRU') is True:
+        with measure_cost() as meter:
+            result = execute_import(context)
+        units = reported_total(meter.records)
+        if units is not None:
+            result['headers']['X-MatchDay-YDB-Reported-RU'] = str(units)
+        measured = [row for row in meter.records if row['method'] in ('ExecuteQuery', 'BeginTransaction', 'CommitTransaction')]
+        result['headers']['X-MatchDay-YDB-Cost-Coverage'] = 'complete' if measured and all(row.get('ru') is not None for row in measured) else 'partial'
+        print(json.dumps({'event': 'import_cost', 'reportedRU': str(units) if units is not None else None,
+                          'rpc': meter.records}))
+        return result
+    return execute_import(context)
+
+
+def execute_import(context):
     started = time.monotonic()
     config = SyncSettings.from_env()
     repository = YdbSchedule(YdbSettings.from_env())

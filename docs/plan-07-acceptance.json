@@ -1,0 +1,95 @@
+{
+  "fixtureDate": "2026-12-19",
+  "timezone": "Asia/Yekaterinburg",
+  "seeded": 10,
+  "checks": [
+    {
+      "scenario": "two_replicas_ten_seeded_games",
+      "status": "passed",
+      "evidence": {
+        "namespace": "acceptance_3c1f3c79d132447a917517579d24da71",
+        "dayMatches": 9,
+        "versions": "acceptance-7"
+      }
+    },
+    {
+      "scenario": "all_five_league_filters",
+      "status": "passed",
+      "evidence": [
+        "PL",
+        "BL1",
+        "SA",
+        "FL1",
+        "PD"
+      ]
+    },
+    {
+      "scenario": "midnights_same_id_and_three_link_states",
+      "status": "passed",
+      "evidence": [
+        12345,
+        12346,
+        12347,
+        12348
+      ]
+    },
+    {
+      "scenario": "empty_before_and_after",
+      "status": "passed",
+      "evidence": {
+        "before": "2026-12-18",
+        "after": "2026-12-21"
+      }
+    },
+    {
+      "scenario": "repeat_import_move_and_preserved_link",
+      "status": "passed",
+      "evidence": {
+        "changed": 1,
+        "matchId": 12345
+      }
+    },
+    {
+      "scenario": "one_provider_failure_preserves_success",
+      "status": "passed",
+      "evidence": {
+        "PL": {
+          "lastSuccessAt": "2026-12-25T06:25:20.948909Z",
+          "state": "ok"
+        },
+        "BL1": {
+          "lastSuccessAt": "2026-12-25T06:25:21.092248Z",
+          "state": "ok"
+        },
+        "SA": {
+          "lastSuccessAt": "2026-12-25T06:25:21.262660Z",
+          "state": "ok"
+        },
+        "FL1": {
+          "lastSuccessAt": "2026-12-25T06:25:21.411731Z",
+          "state": "ok"
+        },
+        "PD": {
+          "lastSuccessAt": "2026-12-25T06:25:08.124061Z",
+          "state": "failed"
+        }
+      }
+    },
+    {
+      "scenario": "pending_and_first_failure",
+      "status": "passed",
+      "evidence": "No invented success timestamp"
+    },
+    {
+      "scenario": "real_database_stop_start_same_api_and_data",
+      "status": "passed",
+      "evidence": {
+        "failure": 503,
+        "recovery": 200,
+        "matches": 9
+      }
+    }
+  ],
+  "browserUrl": "http://127.0.0.1:8230/?date=2026-12-19&tz=Asia%2FYekaterinburg",
+  "namespace": "acceptance_3c1f3c79d132447a917517579d24da71"
+}

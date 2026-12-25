@@ -29,17 +29,17 @@ def test_existing_named_resource_is_reused_and_ambiguous_names_fail():
         cloud.ensure(('serverless', 'container'), 'matchday-api')
 
 
-def test_logging_outage_preserves_enabled_default_logging_but_permission_failure_stops():
+def test_resource_logs_use_monium_without_retired_logging_control_plane():
     cloud = object.__new__(Cloud)
     cloud.folder = 'project-folder'
     cloud.prefix = 'matchday'
-    cloud.state = {}
-    cloud.ensure = lambda *args: (_ for _ in ()).throw(RuntimeError('Unavailable'))
+    cloud.state = {'logGroupId': 'obsolete-group', 'loggingNote': 'legacy outage'}
+    cloud.ensure = lambda *args: pytest.fail('Retired Logging API must not be called')
     cloud.configure_logging()
     assert cloud.log_options() == ['--log-folder-id', 'project-folder']
-    cloud.ensure = lambda *args: (_ for _ in ()).throw(RuntimeError('PermissionDenied'))
-    with pytest.raises(RuntimeError, match='PermissionDenied'):
-        cloud.configure_logging()
+    assert cloud.state['logProject'] == 'folder__project-folder'
+    assert cloud.state['loggingBackend'] == 'monium'
+    assert 'loggingNote' not in cloud.state
 
 
 def test_operator_ca_bundle_contains_only_certificates_accepted_by_system_context(tmp_path):

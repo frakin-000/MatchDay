@@ -1,0 +1,22 @@
+{
+  "matches": [
+    {
+      "id": 565919,
+      "season": {
+        "id": 2522
+      },
+      "competition": {
+        "code": "BL1"
+      },
+      "matchday": 16,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "1. FC Köln"
+      },
+      "awayTeam": {
+        "name": "Borussia Dortmund"
+      },
+      "utcDate": "2027-01-12T19:30:00Z"
+    }
+  ]
+}
