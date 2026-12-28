@@ -4,6 +4,7 @@ export const LEAGUES = [
   {code: 'SA', name: 'Серия А', country: 'Италия'},
   {code: 'BL1', name: 'Бундеслига', country: 'Германия'},
   {code: 'FL1', name: 'Лига 1', country: 'Франция'},
+  {code: 'CL', name: 'Лига чемпионов', country: 'Европа'},
 ];
 
 const pad = value => String(value).padStart(2, '0');
@@ -43,6 +44,25 @@ export function matchStatus(status) {
   };
   const [label, tone, showTime] = values[status] || ['Статус уточняется', 'muted', false];
   return {label, tone, showTime};
+}
+
+export function matchResult(match) {
+  if (!['FINISHED', 'AWARDED'].includes(match.status)) return null;
+  const score = match.score;
+  const valid = value => Number.isSafeInteger(value) && value >= 0;
+  if (!score || !valid(score.home) || !valid(score.away)) return null;
+  let home = score.home, away = score.away, detail = '';
+  if (score.duration === 'EXTRA_TIME') detail = 'После дополнительного времени';
+  if (score.duration === 'PENALTY_SHOOTOUT') {
+    const penalties = score.penalties;
+    // football-data.org fullTime includes goals from the shootout.
+    if (penalties && valid(penalties.home) && valid(penalties.away) && home >= penalties.home && away >= penalties.away) {
+      home -= penalties.home;
+      away -= penalties.away;
+      detail = `По пенальти ${penalties.home} : ${penalties.away}`;
+    } else detail = 'Итог с учётом пенальти';
+  }
+  return {text: `${home} : ${away}`, detail};
 }
 
 export function safeBroadcastUrl(value) {

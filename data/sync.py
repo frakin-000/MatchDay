@@ -4,6 +4,7 @@ import json
 import math
 import os
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -72,15 +73,26 @@ def run_sync(repository, settings: SyncSettings, leagues=LEAGUES, *, fetcher=Non
     fetcher = fetcher or fetch_matches
     deadline = monotonic() + settings.max_runtime
     results = {}
+    requests_at = deque()
     for league in leagues:
         attempt = datetime.now(timezone.utc)
         error = 'execution_budget_exhausted'
         rows = None
         for number in range(2):
+            # Include retries in the free plan's rolling 10 calls/minute budget.
+            now = monotonic()
+            while requests_at and now - requests_at[0] >= 60:
+                requests_at.popleft()
+            if len(requests_at) >= 10:
+                delay = 60 - (now - requests_at[0]) + 0.1
+                if delay + 0.1 >= deadline - now:
+                    break
+                sleep(delay)
             remaining = deadline - monotonic()
             if remaining <= 0:
                 break
             try:
+                requests_at.append(monotonic())
                 rows = fetcher(league, base_url=settings.base_url, token=settings.token, timeout=min(settings.request_timeout, remaining))
                 break
             except (requests.RequestException, ValueError) as exc:

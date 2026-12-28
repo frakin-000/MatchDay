@@ -10,7 +10,7 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-LEAGUES = ("PL", "BL1", "SA", "FL1", "PD")
+LEAGUES = ("PL", "BL1", "SA", "FL1", "PD", "CL")
 DEFAULT_URL = "https://api.football-data.org/v4/competitions"
 
 
@@ -24,6 +24,46 @@ class Match:
     home_team: str
     away_team: str
     kickoff_utc: datetime | None
+    home_score: int | None = None
+    away_score: int | None = None
+    score_duration: str | None = None
+    home_penalties: int | None = None
+    away_penalties: int | None = None
+
+    @property
+    def finished_score(self) -> dict | None:
+        if self.status not in ('FINISHED', 'AWARDED') or self.home_score is None or self.away_score is None:
+            return None
+        penalties = None
+        if self.home_penalties is not None and self.away_penalties is not None:
+            penalties = {'home': self.home_penalties, 'away': self.away_penalties}
+        return {'home': self.home_score, 'away': self.away_score,
+                'duration': self.score_duration, 'penalties': penalties}
+
+
+def normalize_score(row: dict) -> dict:
+    if row['status'] not in ('FINISHED', 'AWARDED') or row.get('score') is None:
+        return {}
+    score = row['score']
+    if not isinstance(score, dict):
+        raise ValueError('Invalid score')
+    duration = score.get('duration')
+    if duration not in (None, 'REGULAR', 'EXTRA_TIME', 'PENALTY_SHOOTOUT'):
+        raise ValueError('Invalid score duration')
+    result = {'score_duration': duration}
+    for key, fields in (('fullTime', ('home_score', 'away_score')),
+                        ('penalties', ('home_penalties', 'away_penalties'))):
+        pair = score.get(key)
+        if pair is None:
+            continue
+        if not isinstance(pair, dict):
+            raise ValueError('Invalid score pair')
+        for side, field in zip(('home', 'away'), fields):
+            value = pair.get(side)
+            if value is not None and (type(value) is not int or not 0 <= value < 2**63):
+                raise ValueError('Invalid goal count')
+            result[field] = value
+    return result
 
 
 def normalize_matches(payload: dict, league: str) -> list[Match]:
@@ -62,7 +102,7 @@ def normalize_matches(payload: dict, league: str) -> list[Match]:
                 teams.append(name or "Соперник уточняется")
             if not isinstance(row["status"], str) or not row["status"]:
                 raise ValueError("Missing status")
-            result.append(Match(match_id, season_id, league, row.get("matchday"), row["status"], *teams, kickoff))
+            result.append(Match(match_id, season_id, league, row.get("matchday"), row["status"], *teams, kickoff, **normalize_score(row)))
             ids.add(match_id)
         except (KeyError, TypeError, AttributeError) as exc:
             raise ValueError("Malformed match") from exc

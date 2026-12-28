@@ -164,7 +164,7 @@ def test_full_deploy_stops_before_catalog_and_publication_when_import_is_incompl
     assert steps == ['resources', 'schema', 'containers', 'functions']
 
 
-def test_initial_import_accepts_all_five_successful_leagues(tmp_path):
+def test_initial_import_accepts_all_configured_successful_leagues(tmp_path):
     cloud = object.__new__(Cloud)
     cloud.work = tmp_path
     cloud.state = {'functions': {'import_schedule': {'id': 'import-id'}}}

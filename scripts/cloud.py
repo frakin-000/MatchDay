@@ -325,7 +325,7 @@ class Cloud:
         except (KeyError, TypeError, ValueError):
             ready = False
         if not ready:
-            raise RuntimeError('Import incomplete: all five leagues require successful synchronization and timestamps; publication stopped')
+            raise RuntimeError('Import incomplete: all configured leagues require successful synchronization and timestamps; publication stopped')
         print(json.dumps(result, ensure_ascii=False), flush=True)
 
     def catalog(self, file):

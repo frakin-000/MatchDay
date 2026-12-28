@@ -29,7 +29,7 @@ def main():
             repo.initialize_schema()
             from db.routing import RoutingState
             RoutingState(repo).initialize()
-            print('Schema ready (001_initial, by_kickoff index, routing_state)')
+            print('Schema ready (001_initial, score columns, by_kickoff index, routing_state)')
         elif args.action == 'ping':
             print(repo.pool.execute_with_retries('SELECT 1;')[0].rows)
         elif args.action == 'catalog':

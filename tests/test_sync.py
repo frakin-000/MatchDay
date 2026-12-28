@@ -41,6 +41,40 @@ class Clock:
         self.elapsed += delay
 
 
+def test_six_leagues_with_retries_stay_within_ten_calls_per_minute():
+    clock, calls = Clock(), []
+    def fetch(league, **kwargs):
+        calls.append(clock.now())
+        raise http_error(503)
+    result = run_sync(MemorySchedule(), SyncSettings(token='test'), fetcher=fetch, monotonic=clock.now, sleep=clock.sleep)
+    assert len(calls) == 2 * len(LEAGUES)
+    assert all(sum(0 <= now - when < 60 for when in calls) <= 10 for now in calls)
+    assert all(row.state == 'failed' for row in result.values())
+    assert clock.elapsed < 180
+
+
+def test_normal_import_fetches_each_competition_once_without_score_requests():
+    clock, calls = Clock(), []
+    def fetch(league, **kwargs):
+        calls.append(league)
+        return rows(league)
+    result = run_sync(MemorySchedule(), SyncSettings(token='test'), fetcher=fetch, monotonic=clock.now, sleep=clock.sleep)
+    assert calls == list(LEAGUES) and 'CL' in calls
+    assert clock.sleeps == []
+    assert all(row.state == 'ok' for row in result.values())
+
+
+def test_rate_limit_wait_never_exceeds_remaining_execution_budget():
+    clock, calls = Clock(), []
+    def fetch(league, **kwargs):
+        calls.append(clock.now())
+        raise http_error(503)
+    result = run_sync(MemorySchedule(), SyncSettings(token='test', max_runtime=30), fetcher=fetch, monotonic=clock.now, sleep=clock.sleep)
+    assert len(calls) == 10
+    assert clock.elapsed < 30
+    assert result['CL'].error == 'execution_budget_exhausted'
+
+
 @pytest.mark.parametrize('error', [requests.Timeout('secret'), http_error(503), http_error(429, '2')])
 def test_transient_error_retries_once_then_imports(error):
     clock, store, calls = Clock(), MemorySchedule(), []
@@ -74,7 +108,7 @@ def test_permanent_failure_keeps_success_and_continues_other_leagues(error):
     assert all(result[league].state == 'ok' for league in LEAGUES if league != 'SA')
     start, end = datetime(2026, 12, 18, tzinfo=timezone.utc), datetime(2026, 12, 20, tzinfo=timezone.utc)
     found, _, sync, _ = store.read_schedule(start, end, LEAGUES)
-    assert len(found) == 5
+    assert len(found) == len(LEAGUES)
     assert sync['SA']['lastSuccessAt'] == before
 
 

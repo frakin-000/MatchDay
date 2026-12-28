@@ -5,6 +5,10 @@
     {"id":12347,"season":{"id":2026},"competition":{"code":"BL1"},"matchday":15,"status":"POSTPONED","homeTeam":{"name":"Футбольный клуб «Боруссия» с очень длинным учебным названием"},"awayTeam":{"name":"Спортивное общество «Пример команды для проверки мобильного экрана»"},"utcDate":"2026-12-18T23:30:00Z"},
     {"id":12348,"season":{"id":2026},"competition":{"code":"SA"},"matchday":16,"status":"CANCELLED","homeTeam":{"name":"Команда Д"},"awayTeam":{"name":"Команда Е"},"utcDate":"2026-12-19T00:30:00Z"},
     {"id":12349,"season":{"id":2026},"competition":{"code":"SA"},"matchday":16,"status":"TIMED","homeTeam":{"name":"Клуб <проверка безопасного текста>"},"awayTeam":{"name":"Команда З"},"utcDate":"2026-12-19T12:30:00Z"},
-    {"id":12350,"season":{"id":2026},"competition":{"code":"PL"},"matchday":19,"status":"TIMED","homeTeam":{"name":"Команда И"},"awayTeam":{"name":"Команда К"},"utcDate":"2026-12-21T21:30:00Z"}
+    {"id":12350,"season":{"id":2026},"competition":{"code":"PL"},"matchday":19,"status":"TIMED","homeTeam":{"name":"Команда И"},"awayTeam":{"name":"Команда К"},"utcDate":"2026-12-21T21:30:00Z"},
+    {"id":12351,"season":{"id":2026},"competition":{"code":"CL"},"matchday":null,"status":"FINISHED","homeTeam":{"name":"Учебный клуб ЛЧ А"},"awayTeam":{"name":"Учебный клуб ЛЧ Б"},"utcDate":"2026-12-19T13:00:00Z","score":{"duration":"REGULAR","fullTime":{"home":0,"away":0}}},
+    {"id":12352,"season":{"id":2026},"competition":{"code":"CL"},"matchday":null,"status":"FINISHED","homeTeam":{"name":"Учебный клуб ЛЧ В"},"awayTeam":{"name":"Учебный клуб ЛЧ Г"},"utcDate":"2026-12-19T14:00:00Z","score":{"duration":"EXTRA_TIME","fullTime":{"home":2,"away":1}}},
+    {"id":12353,"season":{"id":2026},"competition":{"code":"CL"},"matchday":null,"status":"FINISHED","homeTeam":{"name":"Учебный клуб ЛЧ Д"},"awayTeam":{"name":"Учебный клуб ЛЧ Е"},"utcDate":"2026-12-19T15:00:00Z","score":{"duration":"PENALTY_SHOOTOUT","fullTime":{"home":7,"away":6},"penalties":{"home":6,"away":5}}},
+    {"id":12354,"season":{"id":2026},"competition":{"code":"CL"},"matchday":null,"status":"FINISHED","homeTeam":{"name":"Учебный клуб ЛЧ Ж"},"awayTeam":{"name":"Учебный клуб ЛЧ З"},"utcDate":"2026-12-19T16:00:00Z"}
   ]
 }

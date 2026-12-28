@@ -1,4 +1,4 @@
-"""Ten artificial games for the isolated plan-7 rehearsal; never publish them."""
+"""Two artificial games per competition for the isolated rehearsal; never publish them."""
 
 from datetime import datetime, timezone
 from pathlib import Path

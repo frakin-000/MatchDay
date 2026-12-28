@@ -1,10 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, safeBroadcastUrl, createScheduleLoader} from '../../frontend/schedule.js';
+import {LEAGUES, todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, matchResult, safeBroadcastUrl, createScheduleLoader} from '../../frontend/schedule.js';
 
 const example = JSON.parse(await readFile(new URL('../../backend/examples/normal.json', import.meta.url), 'utf8')).body;
 const selection = {date: '2026-12-19', tz: 'Asia/Yekaterinburg', league: ''};
+
+test('Champions League is selectable, grouped and included in synchronization details', async () => {
+  assert.equal(LEAGUES.find(league => league.code === 'CL').name, 'Лига чемпионов');
+  const html = await readFile(new URL('../../frontend/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<option value="CL">Лига чемпионов<\/option>/);
+  const match = {...example.matches[0], league: 'CL'};
+  assert.deepEqual(groupMatches([match])[0].matches, [match]);
+  assert.equal(syncDetails({CL: {state: 'pending', lastSuccessAt: null}}, 'UTC')[0].name, 'Лига чемпионов');
+});
+
+test('finished results handle zero goals, extra time and shootouts without counting penalties as match goals', () => {
+  const result = score => matchResult({status: 'FINISHED', score});
+  assert.deepEqual(result({home: 0, away: 0, duration: 'REGULAR'}), {text: '0 : 0', detail: ''});
+  assert.deepEqual(result({home: 2, away: 1, duration: 'EXTRA_TIME'}), {text: '2 : 1', detail: 'После дополнительного времени'});
+  assert.deepEqual(result({home: 7, away: 6, duration: 'PENALTY_SHOOTOUT', penalties: {home: 6, away: 5}}),
+    {text: '1 : 1', detail: 'По пенальти 6 : 5'});
+  assert.deepEqual(result({home: 7, away: 6, duration: 'PENALTY_SHOOTOUT', penalties: null}),
+    {text: '7 : 6', detail: 'Итог с учётом пенальти'});
+  assert.deepEqual(matchResult({status: 'AWARDED', score: {home: 3, away: 0}}), {text: '3 : 0', detail: ''});
+});
+
+test('missing scores and unfinished games never become a fabricated zero draw', () => {
+  for (const score of [null, undefined, {home: null, away: null}, {home: 1, away: null}, {home: -1, away: 0}]) {
+    assert.equal(matchResult({status: 'FINISHED', score}), null);
+  }
+  for (const status of ['TIMED', 'IN_PLAY', 'PAUSED', 'POSTPONED', 'CANCELLED']) {
+    assert.equal(matchResult({status, score: {home: 2, away: 1}}), null);
+  }
+});
 const response = (data) => new Response(JSON.stringify(data), {status: 200});
 function deferred() {
   let resolve;

@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
 const FRONTEND_VERSION = document.querySelector('meta[name="matchday-version"]').content;
-const {LEAGUES, todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, safeBroadcastUrl, createScheduleLoader} = await import(`./schedule.js?v=${encodeURIComponent(FRONTEND_VERSION)}`);
+const {LEAGUES, todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, matchResult, safeBroadcastUrl, createScheduleLoader} = await import(`./schedule.js?v=${encodeURIComponent(FRONTEND_VERSION)}`);
 const form = byId('filters');
 const query = new URLSearchParams(location.search);
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -56,7 +56,17 @@ function makeMatch(match, formatter) {
   const title = element('h4', 'team-heading');
   title.id = `match-${match.id}`;
   title.append(element('span', 'home-team', match.home), element('span', 'sr-only', ' против '), element('span', 'away-team', match.away));
-  teams.append(title, element('p', `match-status ${state.tone}`, state.label));
+  teams.append(title);
+  const result = matchResult(match);
+  if (result) {
+    const score = element('p', 'match-score', result.text);
+    score.setAttribute('aria-label', `Счёт ${match.home} — ${match.away}: ${result.text}`);
+    teams.append(score);
+    if (result.detail) teams.append(element('p', 'score-detail', result.detail));
+  }
+  const statusLabel = !result && ['FINISHED', 'AWARDED'].includes(match.status)
+    ? `${state.label} · счёт пока недоступен` : state.label;
+  teams.append(element('p', `match-status ${state.tone}`, statusLabel));
   const broadcast = element('div', 'broadcast');
   const url = safeBroadcastUrl(match.broadcast?.url);
   if (match.broadcast && url) {

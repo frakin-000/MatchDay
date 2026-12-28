@@ -25,7 +25,7 @@ def test_vertical_example_updates_one_match_and_moves_local_day():
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-store"
         match = response.json()["matches"][0]
-        assert match == {"id": 12345, "league": "PL", "home": "Команда А", "away": "Команда Б", "kickoffUtc": "2026-12-18T21:30:00Z", "status": "TIMED", "broadcast": None}
+        assert match == {"id": 12345, "league": "PL", "home": "Команда А", "away": "Команда Б", "kickoffUtc": "2026-12-18T21:30:00Z", "status": "TIMED", "score": None, "broadcast": None}
         payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
         payload["matches"][0]["utcDate"] = "2026-12-19T22:30:00Z"
         for _ in range(2):
@@ -53,7 +53,7 @@ def test_invalid_filters(params):
 def test_all_leagues_report_pending_until_imported():
     with TestClient(create_app(store_with_match())) as client:
         data = client.get("/api/matches", params={"date": "2026-12-19", "tz": "Asia/Yekaterinburg"}).json()
-        assert set(data["sync"]) == {"PL", "PD", "SA", "BL1", "FL1"}
+        assert set(data["sync"]) == {"PL", "PD", "SA", "BL1", "FL1", "CL"}
         assert data["sync"]["PL"]["state"] == "ok"
         assert data["sync"]["PD"] == {"lastSuccessAt": None, "state": "pending"}
 

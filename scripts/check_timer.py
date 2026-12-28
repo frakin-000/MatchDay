@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 from scripts.cloud import Cloud
 from db.ydb_store import YdbSchedule, YdbSettings
+from data.main import LEAGUES
 
 
 def main():
@@ -30,12 +31,12 @@ def main():
             if datetime.now(timezone.utc) >= target:
                 result = repository.pool.execute_with_retries(f'SELECT * FROM `{repository.path}/sync_state`;', retry_settings=repository.retries)
                 rows = [dict(row) for part in result for row in part.rows]
-                if len(rows) == 5 and all(row['last_attempt_at'].replace(tzinfo=timezone.utc) >= target for row in rows):
+                if {row['league'] for row in rows} == set(LEAGUES) and all(row['last_attempt_at'].replace(tzinfo=timezone.utc) >= target for row in rows):
                     observed = rows
                     break
             time.sleep(10)
         if observed is None:
-            raise RuntimeError('No five-league timer attempt observed before deadline')
+            raise RuntimeError('No all-league timer attempt observed before deadline')
     finally:
         cloud.yc('serverless', 'trigger', 'update', 'timer', '--id', trigger['id'], '--new-cron-expression', '0 */6 * * ? *')
         repository.close()

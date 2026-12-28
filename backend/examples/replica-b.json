@@ -18,7 +18,8 @@
           "kind": "match",
           "provider": "Учебный вещатель (пример)",
           "url": "https://example.org/events/12345"
-        }
+        },
+        "score": null
       },
       {
         "id": 12346,
@@ -31,7 +32,8 @@
           "kind": "guide",
           "provider": "Учебная программа (пример)",
           "url": "https://example.org/guide"
-        }
+        },
+        "score": null
       },
       {
         "id": 12347,
@@ -40,7 +42,8 @@
         "away": "Команда Е",
         "kickoffUtc": "2026-12-18T23:30:00Z",
         "status": "TIMED",
-        "broadcast": null
+        "broadcast": null,
+        "score": null
       }
     ],
     "nextMatchDate": null,
@@ -62,6 +65,10 @@
         "state": "pending"
       },
       "PD": {
+        "lastSuccessAt": null,
+        "state": "pending"
+      },
+      "CL": {
         "lastSuccessAt": null,
         "state": "pending"
       }

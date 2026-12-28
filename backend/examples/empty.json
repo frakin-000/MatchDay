@@ -28,6 +28,10 @@
       "PD": {
         "lastSuccessAt": null,
         "state": "pending"
+      },
+      "CL": {
+        "lastSuccessAt": null,
+        "state": "pending"
       }
     },
     "backendVersion": "plan4-check",

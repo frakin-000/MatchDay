@@ -23,7 +23,7 @@ from scripts.cloud import Cloud
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
-    parser.add_argument('--import', dest='measure_import', action='store_true', help='Perform one real five-league import')
+    parser.add_argument('--import', dest='measure_import', action='store_true', help='Perform one real import of all configured leagues')
     parser.add_argument('--output', type=Path, default=Path('.build/cloud-measurements.json'))
     args = parser.parse_args()
     cloud = Cloud(args.config)

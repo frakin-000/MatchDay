@@ -14,7 +14,9 @@ from data.main import LEAGUES, Match
 from db.repository import ImportResult, StorageUnavailable, iso, utc, timestamp_range
 
 P = ydb.PrimitiveType
-MATCH_TYPES = {'match_id': P.Uint64, 'season_id': P.Uint64, 'competition_code': P.Utf8, 'matchday': P.Int64, 'status': P.Utf8, 'home_team': P.Utf8, 'away_team': P.Utf8, 'kickoff_utc': P.Timestamp}
+SCORE_TYPES = {'home_score': P.Int64, 'away_score': P.Int64, 'score_duration': P.Utf8,
+               'home_penalties': P.Int64, 'away_penalties': P.Int64}
+MATCH_TYPES = {'match_id': P.Uint64, 'season_id': P.Uint64, 'competition_code': P.Utf8, 'matchday': P.Int64, 'status': P.Utf8, 'home_team': P.Utf8, 'away_team': P.Utf8, 'kickoff_utc': P.Timestamp, **SCORE_TYPES}
 MATCH_STRUCT = ydb.StructType()
 for _field, _type in MATCH_TYPES.items():
     MATCH_STRUCT.add_member(_field, _type if _field == 'match_id' else ydb.OptionalType(_type))
@@ -93,6 +95,11 @@ class YdbSchedule:
         # CREATE IF NOT EXISTS also recovers missing tables; recover a missing index separately.
         with ydb.SessionPool(self.driver, size=1) as sessions:
             description = sessions.retry_operation_sync(lambda session: session.describe_table(self.path + '/matches'))
+        # Existing installations gain nullable result columns without rewriting matches.
+        columns = {column.name for column in description.columns}
+        for name, kind in SCORE_TYPES.items():
+            if name not in columns:
+                self.pool.execute_with_retries(f'ALTER TABLE `{self.path}/matches` ADD COLUMN {name} {kind};', retry_settings=self.retries)
         if not any(index.name == 'by_kickoff' for index in description.indexes):
             self.pool.execute_with_retries(f'ALTER TABLE `{self.path}/matches` ADD INDEX by_kickoff GLOBAL SYNC ON (kickoff_utc, match_id) COVER (competition_code, season_id, matchday, status, home_team, away_team);', retry_settings=self.retries)
 

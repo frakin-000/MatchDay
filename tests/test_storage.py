@@ -42,6 +42,38 @@ def rows():
     return normalize_schedule(json.loads((ROOT / 'data/fixtures/broadcast-matches.json').read_text(encoding='utf-8')))
 
 
+def test_champions_league_result_updates_and_repeat_import_is_unchanged(store):
+    one = replace(rows()[0], competition_code='CL')
+    store.import_league('CL', [one], attempted_at=ATTEMPT)
+    finished = replace(one, status='FINISHED', home_score=0, away_score=0, score_duration='EXTRA_TIME')
+    assert store.import_league('CL', [finished], attempted_at=ATTEMPT + timedelta(minutes=1)).changed == 1
+    assert store.import_league('CL', [finished], attempted_at=ATTEMPT + timedelta(minutes=2)).changed == 0
+    with TestClient(create_app(store)) as api:
+        response = api.get('/api/matches', params={'date': '2026-12-19', 'tz': 'Asia/Yekaterinburg', 'league': 'CL'})
+        assert response.status_code == 200
+        assert response.json()['matches'][0]['score'] == {'home': 0, 'away': 0, 'duration': 'EXTRA_TIME', 'penalties': None}
+        assert set(response.json()['sync']) == {'CL'}
+    corrected = replace(finished, home_score=2)
+    assert store.import_league('CL', [corrected], attempted_at=ATTEMPT + timedelta(minutes=3)).changed == 1
+    assert store.read_schedule(START, END, ('CL',))[0][0].home_score == 2
+
+
+def test_schema_adds_result_columns_to_existing_matches_without_losing_data(store):
+    if isinstance(store, MemorySchedule):
+        pytest.skip('YDB migration only')
+    from db.ydb_store import SCORE_TYPES
+    store.import_league('PL', [rows()[0]], attempted_at=ATTEMPT)
+    for column in SCORE_TYPES:
+        store.pool.execute_with_retries(f'ALTER TABLE `{store.path}/matches` DROP COLUMN {column};')
+    store.initialize_schema()
+    store.initialize_schema()
+    saved = store.read_schedule(START, END, ('PL',))[0][0]
+    assert saved.match_id == rows()[0].match_id and saved.finished_score is None
+    finished = replace(saved, status='FINISHED', home_score=1, away_score=0)
+    assert store.import_league('PL', [finished], attempted_at=ATTEMPT + timedelta(minutes=1)).changed == 1
+    assert store.read_schedule(START, END, ('PL',))[0][0].home_score == 1
+
+
 def test_repeat_import_counts_changes_and_keeps_links(store):
     pl = [row for row in rows() if row.competition_code == 'PL']
     first = store.import_league('PL', pl, attempted_at=ATTEMPT)
@@ -207,7 +239,7 @@ def test_api_reports_failure_before_first_success_with_other_leagues_pending(sto
         assert data['sync']['PL'] == {'lastSuccessAt': None, 'state': 'failed'}
         assert data['sync']['BL1']['state'] == 'ok'
         assert data['sync']['PD'] == {'lastSuccessAt': None, 'state': 'pending'}
-        assert set(data['sync']) == {'PL', 'BL1', 'SA', 'FL1', 'PD'}
+        assert set(data['sync']) == {'PL', 'BL1', 'SA', 'FL1', 'PD', 'CL'}
 
 
 def test_api_can_query_skipped_local_date_as_empty_interval(store):

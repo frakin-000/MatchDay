@@ -10,6 +10,42 @@ import requests
 FIXTURE = Path(__file__).parents[1] / "data/fixtures/matches.json"
 
 
+@pytest.mark.parametrize('status,score,expected', [
+    ('FINISHED', {'fullTime': {'home': 0, 'away': 0}, 'duration': 'REGULAR'},
+     {'home': 0, 'away': 0, 'duration': 'REGULAR', 'penalties': None}),
+    ('FINISHED', {'fullTime': {'home': 7, 'away': 6}, 'duration': 'PENALTY_SHOOTOUT', 'penalties': {'home': 6, 'away': 5}},
+     {'home': 7, 'away': 6, 'duration': 'PENALTY_SHOOTOUT', 'penalties': {'home': 6, 'away': 5}}),
+    ('AWARDED', {'fullTime': {'home': 3, 'away': 0}},
+     {'home': 3, 'away': 0, 'duration': None, 'penalties': None}),
+    ('FINISHED', None, None),
+    ('FINISHED', {'fullTime': {'home': None, 'away': None}}, None),
+    ('FINISHED', {'fullTime': {'home': 1, 'away': None}}, None),
+    ('TIMED', {'fullTime': {'home': 0, 'away': 0}}, None),
+    ('IN_PLAY', {'fullTime': {'home': 2, 'away': 1}}, None),
+])
+def test_champions_league_knockout_scores_and_missing_results(status, score, expected):
+    from data.main import normalize_matches
+    payload = json.loads(FIXTURE.read_text(encoding='utf-8'))
+    payload['matches'][0].update(competition={'code': 'CL'}, matchday=None, status=status, score=score)
+    match = normalize_matches(payload, 'CL')[0]
+    assert match.competition_code == 'CL' and match.matchday is None
+    assert match.finished_score == expected
+
+
+@pytest.mark.parametrize('score', [
+    [], {'fullTime': []}, {'fullTime': {'home': -1, 'away': 0}},
+    {'fullTime': {'home': True, 'away': 0}}, {'fullTime': {'home': '2', 'away': 0}},
+    {'fullTime': {'home': 2**63, 'away': 0}}, {'duration': 'UNKNOWN'},
+    {'penalties': {'home': 1.5, 'away': 0}},
+])
+def test_malformed_result_cannot_replace_saved_data(score):
+    from data.main import normalize_matches
+    payload = json.loads(FIXTURE.read_text(encoding='utf-8'))
+    payload['matches'][0].update(status='FINISHED', score=score)
+    with pytest.raises(ValueError):
+        normalize_matches(payload, 'PL')
+
+
 def importer():
     # Import must never issue an HTTP request, even with no configured token.
     with patch("requests.get", side_effect=AssertionError("network during import")):
@@ -74,11 +110,11 @@ def test_cli_sample_reports_all_leagues_and_continues_after_failure(capsys):
     with patch('sys.argv', ['main.py', '--sample']), patch.object(module, 'load_dotenv'), patch.dict('os.environ', {'FOOTBALL_DATA_TOKEN': 'test'}), patch.object(module, 'fetch_matches', side_effect=fetch):
         assert module.main() == 1
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 5
+    assert len(lines) == len(module.LEAGUES)
     assert lines[0].startswith('PL: 1 matches')
     assert '12345' in lines[0] and '2026-12-18T21:30:00Z' in lines[0]
     assert lines[1] == 'BL1: fetch/validation failed'
-    assert lines[-1].startswith('PD: 1 matches')
+    assert lines[-1].startswith('CL: 1 matches')
     assert 'sensitive' not in '\n'.join(lines)
 
 

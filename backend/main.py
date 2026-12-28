@@ -92,7 +92,7 @@ def create_app(repository: ScheduleRepository | None = None, *, demo: bool = Fal
         response.headers["Cache-Control"] = "no-store"
         return {
             "date": date, "tz": tz,
-            "matches": [{"id": m.match_id, "league": m.competition_code, "home": m.home_team, "away": m.away_team, "kickoffUtc": m.kickoff_utc.isoformat().replace("+00:00", "Z"), "status": m.status, "broadcast": broadcasts[m.match_id]} for m in rows],
+            "matches": [{"id": m.match_id, "league": m.competition_code, "home": m.home_team, "away": m.away_team, "kickoffUtc": m.kickoff_utc.isoformat().replace("+00:00", "Z"), "status": m.status, "score": m.finished_score, "broadcast": broadcasts[m.match_id]} for m in rows],
             "nextMatchDate": future.kickoff_utc.astimezone(ZoneInfo(tz)).date().isoformat() if not rows and future else None,
             "sync": sync,
             "backendVersion": backend_version,

@@ -7,6 +7,11 @@ CREATE TABLE IF NOT EXISTS `{{prefix}}/matches` (
     home_team Utf8,
     away_team Utf8,
     kickoff_utc Timestamp,
+    home_score Int64,
+    away_score Int64,
+    score_duration Utf8,
+    home_penalties Int64,
+    away_penalties Int64,
     INDEX by_kickoff GLOBAL SYNC ON (kickoff_utc, match_id) COVER (competition_code, season_id, matchday, status, home_team, away_team),
     PRIMARY KEY (match_id)
 );

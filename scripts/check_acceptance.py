@@ -65,12 +65,12 @@ def main():
         a, b = [wait_for_api(session, process, url, params).json() for process, url in zip(processes, urls)]
         assert a['matches'] == b['matches'] and (a['replicaId'], b['replicaId']) == ('A', 'B')
         assert a['backendVersion'] == b['backendVersion'] == 'acceptance-7'
-        assert len(a['matches']) == 9
-        passed('two_replicas_ten_seeded_games', {'namespace': namespace, 'dayMatches': 9, 'versions': 'acceptance-7'})
+        assert len(a['matches']) == len(originals) - 1
+        passed('two_replicas_seeded_games', {'namespace': namespace, 'dayMatches': len(a['matches']), 'versions': 'acceptance-7'})
         for league in LEAGUES:
             filtered = read(league=league)
             assert filtered['matches'] and all(row['league'] == league for row in filtered['matches'])
-        passed('all_five_league_filters', list(LEAGUES))
+        passed('all_league_filters', list(LEAGUES))
         ids = {row['id'] for row in a['matches']}
         assert 12347 in ids and 12348 not in ids
         assert 12345 not in {row['id'] for row in read(tz='UTC')['matches']}
@@ -116,8 +116,8 @@ def main():
             subprocess.run(['docker', 'start', CONTAINER], check=True, capture_output=True)
         recovered = wait_for_api(session, processes[0], urls[0], params, timeout=90).json()
         assert recovered['matches'] == a['matches']
-        passed('real_database_stop_start_same_api_and_data', {'failure': 503, 'recovery': 200, 'matches': 9})
-        result = {'fixtureDate': '2026-12-19', 'timezone': 'Asia/Yekaterinburg', 'seeded': 10, 'checks': checks,
+        passed('real_database_stop_start_same_api_and_data', {'failure': 503, 'recovery': 200, 'matches': len(originals) - 1})
+        result = {'fixtureDate': '2026-12-19', 'timezone': 'Asia/Yekaterinburg', 'seeded': len(originals), 'checks': checks,
                   'browserUrl': 'http://127.0.0.1:8230/?date=2026-12-19&tz=Asia%2FYekaterinburg', 'namespace': namespace}
         (output / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding='utf-8')
         print('READY: ' + result['browserUrl'], flush=True)
