@@ -6,8 +6,21 @@ from unittest.mock import patch
 
 import pytest
 import requests
+from datetime import date
 
 FIXTURE = Path(__file__).parents[1] / "data/fixtures/matches.json"
+
+
+def test_recent_fetch_requests_only_the_date_window_without_separate_score_calls():
+    from data.main import fetch_matches
+    response = requests.Response()
+    response.status_code = 200
+    response._content = FIXTURE.read_bytes()
+    with patch('requests.get', return_value=response) as get:
+        assert len(fetch_matches('PL', base_url='https://example.org/v4/competitions', token='test',
+                                 date_from=date(2026, 12, 18), date_to=date(2026, 12, 21))) == 1
+    get.assert_called_once_with('https://example.org/v4/competitions/PL/matches', headers={'X-Auth-Token': 'test'},
+                                timeout=20, params={'dateFrom': '2026-12-18', 'dateTo': '2026-12-21'})
 
 
 @pytest.mark.parametrize('status,score,expected', [

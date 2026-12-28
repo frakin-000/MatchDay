@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="matchday-version" content="0.7.0">
+  <meta name="matchday-version" content="0.8.0">
   <meta name="description" content="Расписание и результаты пяти европейских чемпионатов и Лиги чемпионов по вашему часовому поясу. Ссылки на программы вещателей.">
   <title>MatchDay — футбол сегодня</title>
-  <link rel="stylesheet" href="/static/style.css?v=0.7.0">
-  <script type="module" src="/static/app.js?v=0.7.0"></script>
+  <link rel="stylesheet" href="/static/style.css?v=0.8.0">
+  <script type="module" src="/static/app.js?v=0.8.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#results">К расписанию</a>
@@ -25,7 +25,7 @@
       <label class="sr-only" for="date">Дата</label><input id="date" type="date" min="1970-01-01" max="2105-12-30" required>
       <button id="next-day" class="icon-button" type="button" aria-label="Следующий день">→</button>
     </div><button id="today" class="text-button" type="button">Сегодня</button></fieldset>
-    <div class="field"><label for="tz">Часовой пояс</label><input id="tz" required list="timezones" placeholder="Europe/Moscow" autocomplete="off" spellcheck="false"><datalist id="timezones"></datalist></div>
+    <div class="field"><label for="tz">Часовой пояс</label><select id="tz" required aria-describedby="tz-hint"></select><span id="tz-hint" class="field-hint">GMT-смещение на выбранную дату</span></div>
     <div class="field"><label for="league">Чемпионат</label><select id="league">
       <option value="">Все лиги</option><option value="PL">Премьер-лига · Англия</option>
       <option value="BL1">Бундеслига</option><option value="SA">Серия А</option>
@@ -36,6 +36,7 @@
   </form>
   <section id="results" aria-labelledby="selected-day">
     <div class="results-heading"><div><p class="eyebrow" id="weekday">РАСПИСАНИЕ</p><h2 id="selected-day">Выберите день</h2><p id="selected-zone" class="zone-caption"></p></div><p id="match-count" class="count-badge" hidden></p></div>
+    <p class="zone-caption">Проверяем результаты каждые 5 минут. Поставщик может передавать их с задержкой.</p>
     <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"><h3 id="status">Загрузка расписания…</h3><p id="status-detail"></p></div>
     <div id="loading" class="loading-placeholder" hidden aria-hidden="true"><span></span><span></span></div>
     <div id="matches" aria-label="Матчи" aria-busy="true"></div>

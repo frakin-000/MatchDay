@@ -9,6 +9,34 @@ export const LEAGUES = [
 
 const pad = value => String(value).padStart(2, '0');
 
+const FALLBACK_ZONES = ['UTC', 'Europe/London', 'Europe/Berlin', 'Europe/Moscow', 'Europe/Kaliningrad',
+  'Europe/Samara', 'Asia/Yekaterinburg', 'Asia/Omsk', 'Asia/Krasnoyarsk', 'Asia/Irkutsk',
+  'Asia/Yakutsk', 'Asia/Vladivostok', 'Asia/Magadan', 'Asia/Kamchatka', 'Asia/Kolkata',
+  'Asia/Kathmandu', 'Asia/Tokyo', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney'];
+
+function timeZoneDetails(zone, day) {
+  const date = new Date(`${day}T12:00:00Z`);
+  const offset = new Intl.DateTimeFormat('en', {timeZone: zone, timeZoneName: 'shortOffset'})
+    .formatToParts(date).find(part => part.type === 'timeZoneName').value;
+  const parts = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(offset);
+  const offsetMinutes = parts ? (parts[1] === '-' ? -1 : 1) * (Number(parts[2]) * 60 + Number(parts[3] || 0)) : 0;
+  const name = zone.split('/').at(-1).replaceAll('_', ' ');
+  return {zone, offsetMinutes, label: `${offset === 'GMT' ? 'GMT+0' : offset} (${name})`};
+}
+
+export function timeZoneLabel(zone, day) {
+  return timeZoneDetails(zone, day).label;
+}
+
+export function timeZoneOptions(day, extraZones = [], zones = Intl.supportedValuesOf?.('timeZone') || FALLBACK_ZONES) {
+  const options = [];
+  for (const zone of new Set(['UTC', ...zones, ...extraZones])) {
+    try { options.push(timeZoneDetails(zone, day)); }
+    catch { /* Invalid URL zones are omitted; the browser's zone remains selectable. */ }
+  }
+  return options.sort((a, b) => a.offsetMinutes - b.offsetMinutes || a.label.localeCompare(b.label, 'en'));
+}
+
 export function todayKey(now = new Date(), zone) {
   if (!zone) return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const parts = new Intl.DateTimeFormat('en-CA', {timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(now);
@@ -104,7 +132,7 @@ export function createScheduleLoader({fetchImpl = globalThis.fetch, onLoading = 
   let activeKey;
   let pending = false;
   let promise;
-  function load(value) {
+  function load(value, {background = false} = {}) {
     const selected = {...value};
     const params = new URLSearchParams({date: selected.date, tz: selected.tz});
     if (selected.league) params.set('league', selected.league);
@@ -117,7 +145,7 @@ export function createScheduleLoader({fetchImpl = globalThis.fetch, onLoading = 
     activeKey = key;
     pending = true;
     const current = ++generation;
-    onLoading(selected);
+    onLoading(selected, {background});
     promise = (async () => {
       try {
         const response = await fetchImpl(`/api/matches?${params}`, {signal: controller.signal, cache: 'no-store'});
@@ -125,11 +153,11 @@ export function createScheduleLoader({fetchImpl = globalThis.fetch, onLoading = 
         const data = await response.json();
         if (controller.signal.aborted || current !== generation) return;
         if (!Array.isArray(data.matches) || !data.sync || typeof data.sync !== 'object') throw new Error('Invalid schedule response');
-        onSuccess(data, selected);
+        onSuccess(data, selected, {background});
         return data;
       } catch (error) {
         if (controller.signal.aborted || current !== generation || error.name === 'AbortError') return;
-        onFailure(error, selected);
+        onFailure(error, selected, {background});
       } finally {
         if (current === generation) pending = false;
       }

@@ -1,4 +1,4 @@
-"""Observe one real timer invocation, then restore the six-hour schedule."""
+"""Observe one real timer invocation, then restore the original schedule."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from scripts.cloud import Cloud
 from db.ydb_store import YdbSchedule, YdbSettings
 from data.main import LEAGUES
+from data.sync import IMPORT_CRON
 
 
 def main():
@@ -18,6 +19,7 @@ def main():
     cloud = Cloud(args.config)
     cloud.discover()
     trigger = next(row for row in cloud.yc('serverless', 'trigger', 'list') if row['name'] == cloud.prefix + '-import-timer')
+    original_cron = trigger.get('rule', {}).get('timer', {}).get('cron_expression', IMPORT_CRON)
     os.environ.update(cloud.operator_environment())
     repository = YdbSchedule(YdbSettings.from_env())
     repository.driver.wait(timeout=15, fail_fast=True)
@@ -38,10 +40,10 @@ def main():
         if observed is None:
             raise RuntimeError('No all-league timer attempt observed before deadline')
     finally:
-        cloud.yc('serverless', 'trigger', 'update', 'timer', '--id', trigger['id'], '--new-cron-expression', '0 */6 * * ? *')
+        cloud.yc('serverless', 'trigger', 'update', 'timer', '--id', trigger['id'], '--new-cron-expression', original_cron)
         repository.close()
-        print('Restored cron: 0 */6 * * ? *', flush=True)
-    output = {'triggerId': trigger['id'], 'targetUtc': target.isoformat(), 'restoredCron': '0 */6 * * ? *', 'sync': observed}
+        print('Restored cron: ' + original_cron, flush=True)
+    output = {'triggerId': trigger['id'], 'targetUtc': target.isoformat(), 'restoredCron': original_cron, 'sync': observed}
     text = json.dumps(output, default=str, indent=2)
     (cloud.work / 'timer-acceptance.json').write_text(text, encoding='utf-8')
     print(text, flush=True)

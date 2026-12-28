@@ -1,5 +1,6 @@
 import json
-from datetime import datetime, timezone
+from dataclasses import replace
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,32 @@ from data.sync import SyncSettings, run_sync
 from db.memory import MemorySchedule
 
 PAYLOAD = json.loads((Path(__file__).parents[1] / 'data/fixtures/matches.json').read_text(encoding='utf-8'))
+
+
+def test_recent_result_update_keeps_the_rest_of_the_season():
+    store = MemorySchedule()
+    one = rows('PL')[0]
+    future = replace(one, match_id=999, kickoff_utc=datetime(2027, 2, 1, tzinfo=timezone.utc))
+    store.import_league('PL', [one, future], attempted_at=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    calls = []
+    def fetch(league, **kwargs):
+        calls.append(league)
+        assert kwargs['date_from'] == date(2026, 12, 18)
+        assert kwargs['date_to'] == date(2026, 12, 21)
+        return [replace(one, status='FINISHED', home_score=0, away_score=1)] if league == 'PL' else []
+    settings = SyncSettings(token='test', date_from=date(2026, 12, 18), date_to=date(2026, 12, 21))
+    result = run_sync(store, settings, fetcher=fetch)
+    assert calls == list(LEAGUES) and result['PL'].changed == 1
+    saved = store.read_schedule(datetime(2026, 12, 18, tzinfo=timezone.utc), datetime(2026, 12, 20, tzinfo=timezone.utc), ('PL',))[0]
+    assert saved[0].finished_score['away'] == 1
+    assert store.read_schedule(datetime(2027, 2, 1, tzinfo=timezone.utc), datetime(2027, 2, 2, tzinfo=timezone.utc), ('PL',))[0] == [future]
+
+
+@pytest.mark.parametrize('start,end', [(date(2026, 1, 1), None), (None, date(2026, 1, 1)),
+                                       (date(2026, 1, 1), date(2026, 1, 1)), (date(2026, 1, 2), date(2026, 1, 1))])
+def test_invalid_partial_refresh_windows_are_rejected(start, end):
+    with pytest.raises(ValueError):
+        SyncSettings(token='test', date_from=start, date_to=end)
 
 
 def rows(league):

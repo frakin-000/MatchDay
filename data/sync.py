@@ -6,13 +6,15 @@ import os
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 
 import requests
 
 from data.main import DEFAULT_URL, LEAGUES, fetch_matches
 from db.repository import ImportResult, StorageUnavailable, iso
+
+IMPORT_CRON = '*/5 * * * ? *'
 
 
 @dataclass(frozen=True)
@@ -22,10 +24,14 @@ class SyncSettings:
     request_timeout: float = 20
     max_runtime: float = 180
     retry_delay: float = 1
+    date_from: date | None = None
+    date_to: date | None = None
 
     def __post_init__(self):
         if not self.token or any(not math.isfinite(value) or value <= 0 for value in (self.request_timeout, self.max_runtime, self.retry_delay)):
             raise ValueError('Token and finite positive timeout settings required')
+        if (self.date_from is None) != (self.date_to is None) or self.date_from is not None and self.date_from >= self.date_to:
+            raise ValueError('A nonempty date range is required')
 
     @classmethod
     def from_env(cls):
@@ -74,6 +80,7 @@ def run_sync(repository, settings: SyncSettings, leagues=LEAGUES, *, fetcher=Non
     deadline = monotonic() + settings.max_runtime
     results = {}
     requests_at = deque()
+    date_filter = {'date_from': settings.date_from, 'date_to': settings.date_to} if settings.date_from else {}
     for league in leagues:
         attempt = datetime.now(timezone.utc)
         error = 'execution_budget_exhausted'
@@ -93,7 +100,7 @@ def run_sync(repository, settings: SyncSettings, leagues=LEAGUES, *, fetcher=Non
                 break
             try:
                 requests_at.append(monotonic())
-                rows = fetcher(league, base_url=settings.base_url, token=settings.token, timeout=min(settings.request_timeout, remaining))
+                rows = fetcher(league, base_url=settings.base_url, token=settings.token, timeout=min(settings.request_timeout, remaining), **date_filter)
                 break
             except (requests.RequestException, ValueError) as exc:
                 error = _failure(exc)

@@ -17,6 +17,7 @@ from dotenv import dotenv_values
 
 from data.cli import configure_stdout
 from data.main import LEAGUES
+from data.sync import IMPORT_CRON
 from db.deadline import Deadline
 from scripts.cloud_artifacts import build_site, function_package, gateway_spec, load_config, bucket_policy
 
@@ -337,11 +338,11 @@ class Cloud:
         trigger = next((row for row in self.yc('serverless', 'trigger', 'list') if row['name'] == name), None)
         if trigger is None:
             trigger = self.yc('serverless', 'trigger', 'create', 'timer', '--name', name,
-                              '--cron-expression', '0 */6 * * ? *', '--invoke-function-id', self.state['functions']['import_schedule']['id'],
+                              '--cron-expression', IMPORT_CRON, '--invoke-function-id', self.state['functions']['import_schedule']['id'],
                               '--invoke-function-service-account-id', self.state['accounts']['timer'], '--retry-attempts', '0')
         else:
             trigger = self.yc('serverless', 'trigger', 'update', 'timer', '--id', trigger['id'],
-                              '--new-cron-expression', '0 */6 * * ? *', '--new-invoke-function-id', self.state['functions']['import_schedule']['id'],
+                              '--new-cron-expression', IMPORT_CRON, '--new-invoke-function-id', self.state['functions']['import_schedule']['id'],
                               '--new-invoke-function-service-account-id', self.state['accounts']['timer'], '--new-function-retry-attempts', '0')
         self.state['triggerId'] = trigger['id']
         self.save()

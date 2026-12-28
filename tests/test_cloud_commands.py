@@ -7,6 +7,30 @@ from scripts.cloud import execute, Cloud
 from scripts.cloud import system_ca_bundle
 
 
+@pytest.mark.parametrize('existing', [False, True])
+def test_timer_creates_or_updates_one_five_minute_schedule_without_extra_retries(existing):
+    cloud = object.__new__(Cloud)
+    cloud.prefix = 'matchday'
+    cloud.state = {'accounts': {'timer': 'timer-sa'}, 'functions': {'import_schedule': {'id': 'import-id'}}}
+    cloud.save = lambda: None
+    calls = []
+    def cli(*args):
+        calls.append(args)
+        if args == ('serverless', 'trigger', 'list'):
+            return [{'id': 'timer-id', 'name': 'matchday-import-timer'}] if existing else []
+        return {'id': 'timer-id'}
+    cloud.yc = cli
+    cloud.timer()
+    command = calls[1]
+    assert len(calls) == 2
+    assert command[2] == ('update' if existing else 'create')
+    flag = '--new-cron-expression' if existing else '--cron-expression'
+    assert command[command.index(flag) + 1] == '*/5 * * * ? *'
+    retry = '--new-function-retry-attempts' if existing else '--retry-attempts'
+    assert command[command.index(retry) + 1] == '0'
+    assert cloud.state['triggerId'] == 'timer-id'
+
+
 def test_external_command_failure_stops_step_without_disclosing_stdin():
     with pytest.raises(RuntimeError) as error:
         execute([sys.executable, '-c', 'import sys; sys.stderr.write("failed"); sys.exit(7)'], input_text='private-secret', step='upload-secret')

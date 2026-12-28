@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
@@ -127,10 +127,16 @@ def normalize_schedule(payload: dict) -> list[Match]:
     return result
 
 
-def fetch_matches(league: str, *, base_url: str, token: str, timeout: float = 20) -> list[Match]:
+def fetch_matches(league: str, *, base_url: str, token: str, timeout: float = 20,
+                  date_from: date | None = None, date_to: date | None = None) -> list[Match]:
     if league not in LEAGUES or not token:
         raise ValueError("Known league and FOOTBALL_DATA_TOKEN required")
-    response = requests.get(f"{base_url.rstrip('/')}/{league}/matches", headers={"X-Auth-Token": token}, timeout=timeout)
+    options = {}
+    if date_from is not None or date_to is not None:
+        if date_from is None or date_to is None or date_from >= date_to:
+            raise ValueError('A nonempty date range is required')
+        options['params'] = {'dateFrom': date_from.isoformat(), 'dateTo': date_to.isoformat()}
+    response = requests.get(f"{base_url.rstrip('/')}/{league}/matches", headers={"X-Auth-Token": token}, timeout=timeout, **options)
     response.raise_for_status()
     return normalize_matches(response.json(), league)
 

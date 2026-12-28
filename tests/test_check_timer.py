@@ -1,9 +1,36 @@
 import sys
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 
 from scripts import check_timer
+
+
+def test_failed_timer_check_restores_the_original_schedule_instead_of_six_hours(monkeypatch):
+    start = datetime(2026, 12, 28, 12, tzinfo=timezone.utc)
+    instants = iter([start, start + timedelta(minutes=7)])
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(instants)
+    updates, closed = [], []
+    cloud = SimpleNamespace(prefix='matchday', discover=lambda: None, operator_environment=lambda: {})
+    def cli(*args):
+        if args == ('serverless', 'trigger', 'list'):
+            return [{'id': 'timer-id', 'name': 'matchday-import-timer',
+                     'rule': {'timer': {'cron_expression': '*/5 * * * ? *'}}}]
+        updates.append(args)
+    cloud.yc = cli
+    repository = SimpleNamespace(driver=SimpleNamespace(wait=lambda **kwargs: None), close=lambda: closed.append(True))
+    monkeypatch.setattr(check_timer, 'Cloud', lambda path: cloud)
+    monkeypatch.setattr(check_timer, 'YdbSchedule', lambda settings: repository)
+    monkeypatch.setattr(check_timer, 'datetime', Clock)
+    monkeypatch.setattr(sys, 'argv', ['check_timer', '--config', 'unused'])
+    with pytest.raises(RuntimeError, match='No all-league timer attempt'):
+        check_timer.main()
+    assert updates[-1][-1] == '*/5 * * * ? *'
+    assert len(updates) == 2 and closed == [True]
 
 
 @pytest.mark.parametrize('cached', [{}, {'ydbEndpoint': 'grpcs://stale.example:2135', 'ydbDatabase': '/stale/db'}])

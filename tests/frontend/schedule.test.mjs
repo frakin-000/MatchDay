@@ -1,10 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {LEAGUES, todayKey, shiftDay, groupMatches, describeSchedule, syncDetails, matchStatus, matchResult, safeBroadcastUrl, createScheduleLoader} from '../../frontend/schedule.js';
+import {LEAGUES, todayKey, shiftDay, timeZoneOptions, timeZoneLabel, groupMatches, describeSchedule, syncDetails, matchStatus, matchResult, safeBroadcastUrl, createScheduleLoader} from '../../frontend/schedule.js';
 
 const example = JSON.parse(await readFile(new URL('../../backend/examples/normal.json', import.meta.url), 'utf8')).body;
 const selection = {date: '2026-12-19', tz: 'Asia/Yekaterinburg', league: ''};
+
+test('timezone labels include signed GMT offsets, city names and fractional hours', () => {
+  assert.equal(timeZoneLabel('Asia/Yekaterinburg', '2026-12-19'), 'GMT+5 (Yekaterinburg)');
+  assert.equal(timeZoneLabel('Europe/Moscow', '2026-12-19'), 'GMT+3 (Moscow)');
+  assert.equal(timeZoneLabel('UTC', '2026-12-19'), 'GMT+0 (UTC)');
+  assert.equal(timeZoneLabel('America/New_York', '2026-12-19'), 'GMT-5 (New York)');
+  assert.equal(timeZoneLabel('Asia/Kolkata', '2026-12-19'), 'GMT+5:30 (Kolkata)');
+  assert.equal(timeZoneLabel('Asia/Kathmandu', '2026-12-19'), 'GMT+5:45 (Kathmandu)');
+});
+
+test('timezone offsets use the selected date, including summer and historical changes', () => {
+  assert.equal(timeZoneLabel('Europe/Berlin', '2026-01-15'), 'GMT+1 (Berlin)');
+  assert.equal(timeZoneLabel('Europe/Berlin', '2026-07-15'), 'GMT+2 (Berlin)');
+  assert.equal(timeZoneLabel('Asia/Yekaterinburg', '2010-07-15'), 'GMT+6 (Yekaterinburg)');
+});
+
+test('timezone choices keep IANA values, sort by numeric offset, deduplicate and handle URL aliases', async () => {
+  const options = timeZoneOptions('2026-12-19', ['Europe/Kyiv', 'Mars/City', 'Asia/Yekaterinburg'],
+    ['Asia/Yekaterinburg', 'America/New_York', 'Asia/Tokyo']);
+  assert.deepEqual(options.map(row => row.zone), ['America/New_York', 'UTC', 'Europe/Kyiv', 'Asia/Yekaterinburg', 'Asia/Tokyo']);
+  assert.equal(options.find(row => row.zone === 'Europe/Kyiv').label, 'GMT+2 (Kyiv)');
+  const html = await readFile(new URL('../../frontend/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<select id="tz"/);
+  assert.doesNotMatch(html, /<input id="tz"|<datalist/);
+});
 
 test('Champions League is selectable, grouped and included in synchronization details', async () => {
   assert.equal(LEAGUES.find(league => league.code === 'CL').name, 'Лига чемпионов');
@@ -115,6 +140,20 @@ test('obsolete delayed JSON never replaces a newer selection, even if the transp
   assert.equal(requests[0].options.signal.aborted, true);
   assert.deepEqual(successes, ['2026-12-20']);
   assert.deepEqual(failures, []);
+});
+
+test('background refresh preserves selection and reports failure as background while manual retry stays foreground', async () => {
+  const events = [], requests = [];
+  const loader = createScheduleLoader({
+    fetchImpl: url => {requests.push(url); return Promise.resolve(new Response('', {status: 503}));},
+    onLoading: (value, options) => events.push(['loading', value, options.background]),
+    onFailure: (error, value, options) => events.push(['failed', value, options.background]),
+  });
+  await loader.load(selection, {background: true});
+  await loader.load(selection);
+  assert.deepEqual(events.map(event => [event[0], event[2]]), [['loading', true], ['failed', true], ['loading', false], ['failed', false]]);
+  assert.deepEqual(events.map(event => event[1]), [selection, selection, selection, selection]);
+  assert.equal(requests[0], requests[1]);
 });
 
 test('one pending selection is requested once and all-league filter is omitted', async () => {
