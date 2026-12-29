@@ -1,8 +1,0 @@
-{
-  "bucketResourceId": "e3enp15krcnvu66m0ckc",
-  "gatewayAccountId": "ajev8e1mpulpps0e0fa8",
-  "bucketBinding": "storage.viewer",
-  "folderBindingsForGateway": [],
-  "cloudBindingsForGateway": [],
-  "idempotentRerun": "ok"
-}
