@@ -1,0 +1,274 @@
+{
+  "matches": [
+    {
+      "id": 560716,
+      "season": {
+        "id": 2502
+      },
+      "competition": {
+        "code": "PL"
+      },
+      "matchday": 18,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Hull City AFC"
+      },
+      "awayTeam": {
+        "name": "Leeds United FC"
+      },
+      "utcDate": "2026-12-29T19:30:00+00:00"
+    },
+    {
+      "id": 560719,
+      "season": {
+        "id": 2502
+      },
+      "competition": {
+        "code": "PL"
+      },
+      "matchday": 18,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Tottenham Hotspur FC"
+      },
+      "awayTeam": {
+        "name": "Brighton & Hove Albion FC"
+      },
+      "utcDate": "2026-12-29T19:30:00+00:00"
+    },
+    {
+      "id": 560720,
+      "season": {
+        "id": 2502
+      },
+      "competition": {
+        "code": "PL"
+      },
+      "matchday": 18,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Everton FC"
+      },
+      "awayTeam": {
+        "name": "Manchester City FC"
+      },
+      "utcDate": "2026-12-29T20:15:00+00:00"
+    },
+    {
+      "id": 559591,
+      "season": {
+        "id": 2497
+      },
+      "competition": {
+        "code": "FL1"
+      },
+      "matchday": 15,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Paris FC"
+      },
+      "awayTeam": {
+        "name": "Le Havre AC"
+      },
+      "utcDate": "2027-01-03T16:15:00+00:00"
+    },
+    {
+      "id": 565917,
+      "season": {
+        "id": 2522
+      },
+      "competition": {
+        "code": "BL1"
+      },
+      "matchday": 16,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "FC Augsburg"
+      },
+      "awayTeam": {
+        "name": "Borussia Mönchengladbach"
+      },
+      "utcDate": "2027-01-12T19:30:00+00:00"
+    },
+    {
+      "id": 565919,
+      "season": {
+        "id": 2522
+      },
+      "competition": {
+        "code": "BL1"
+      },
+      "matchday": 16,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "1. FC Köln"
+      },
+      "awayTeam": {
+        "name": "Borussia Dortmund"
+      },
+      "utcDate": "2027-01-12T19:30:00+00:00"
+    },
+    {
+      "id": 559582,
+      "season": {
+        "id": 2497
+      },
+      "competition": {
+        "code": "FL1"
+      },
+      "matchday": 16,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "RC Strasbourg Alsace"
+      },
+      "awayTeam": {
+        "name": "Le Mans FC"
+      },
+      "utcDate": "2027-01-16T19:45:00+00:00"
+    },
+    {
+      "id": 575320,
+      "season": {
+        "id": 2557
+      },
+      "competition": {
+        "code": "CL"
+      },
+      "matchday": 7,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Sabah FK"
+      },
+      "awayTeam": {
+        "name": "SSC Napoli"
+      },
+      "utcDate": "2027-01-20T17:45:00+00:00"
+    },
+    {
+      "id": 575287,
+      "season": {
+        "id": 2557
+      },
+      "competition": {
+        "code": "CL"
+      },
+      "matchday": 8,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "ŠK Slovan Bratislava"
+      },
+      "awayTeam": {
+        "name": "FC Internazionale Milano"
+      },
+      "utcDate": "2027-01-27T20:00:00+00:00"
+    },
+    {
+      "id": 575306,
+      "season": {
+        "id": 2557
+      },
+      "competition": {
+        "code": "CL"
+      },
+      "matchday": 8,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "AS Roma"
+      },
+      "awayTeam": {
+        "name": "Lille OSC"
+      },
+      "utcDate": "2027-01-27T20:00:00+00:00"
+    },
+    {
+      "id": 575319,
+      "season": {
+        "id": 2557
+      },
+      "competition": {
+        "code": "CL"
+      },
+      "matchday": 8,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "SSC Napoli"
+      },
+      "awayTeam": {
+        "name": "Viking FK"
+      },
+      "utcDate": "2027-01-27T20:00:00+00:00"
+    },
+    {
+      "id": 565946,
+      "season": {
+        "id": 2522
+      },
+      "competition": {
+        "code": "BL1"
+      },
+      "matchday": 19,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "FC Bayern München"
+      },
+      "awayTeam": {
+        "name": "FC Schalke 04"
+      },
+      "utcDate": "2027-01-30T17:30:00+00:00"
+    },
+    {
+      "id": 575422,
+      "season": {
+        "id": 2557
+      },
+      "competition": {
+        "code": "CL"
+      },
+      "matchday": 6,
+      "status": "FINISHED",
+      "homeTeam": {
+        "name": "Real Betis Balompié"
+      },
+      "awayTeam": {
+        "name": "Como 1907"
+      },
+      "utcDate": "2026-12-09T17:45:00+00:00"
+    },
+    {
+      "id": 558473,
+      "season": {
+        "id": 2494
+      },
+      "competition": {
+        "code": "SA"
+      },
+      "matchday": 17,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Cagliari Calcio"
+      },
+      "awayTeam": {
+        "name": "Genoa CFC"
+      },
+      "utcDate": "2027-01-02T11:30:00+00:00"
+    },
+    {
+      "id": 564807,
+      "season": {
+        "id": 2518
+      },
+      "competition": {
+        "code": "PD"
+      },
+      "matchday": 18,
+      "status": "TIMED",
+      "homeTeam": {
+        "name": "Rayo Vallecano de Madrid"
+      },
+      "awayTeam": {
+        "name": "Club Atlético de Madrid"
+      },
+      "utcDate": "2027-01-02T13:00:00+00:00"
+    }
+  ]
+}

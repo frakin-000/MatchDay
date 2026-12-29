@@ -1,12 +1,24 @@
 {
   "matches": [
-    {"matchId": 565919, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/1-fc-koln-borussia-dortmund-bundesliga-26-27", "checkedOn": "2026-12-25"}
+    {"matchId": 560716, "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/event/hall_lids_epl_18_tur_291226", "checkedOn": "2026-12-28"},
+    {"matchId": 560719, "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/event/tottenhem_brayton_epl_18_tur_291226", "checkedOn": "2026-12-28"},
+    {"matchId": 560720, "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/event/everton_siti_epl_18_tur_291226", "checkedOn": "2026-12-28"},
+    {"matchId": 559591, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/paris-fc-havre-athletic-club-ligue-1-mcdonalds-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 565917, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/fc-augsburg-borussia-mgladbach-bundesliga-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 565919, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/1-fc-koln-borussia-dortmund-bundesliga-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 559582, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/rc-strasbourg-alsace-le-mans-ligue-1-mcdonalds-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 575320, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/sabah-napoli-uefa-champions-league-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 575287, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/slovan-bratislava-inter-milan-uefa-champions-league-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 575306, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/roma-losc-lille-uefa-champions-league-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 575319, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/napoli-viking-uefa-champions-league-26-27", "checkedOn": "2026-12-28"},
+    {"matchId": 565946, "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/live_event/fc-bayern-munchen-fc-schalke-04-bundesliga-26-27", "checkedOn": "2026-12-28"}
   ],
   "guides": [
-    {"league": "PL", "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/sport/football", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://sportcast.online/sport/football", "checkedOn": "2026-12-24"},
-    {"league": "SA", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2086306_Ves_italjanskij_futbol__tolko_na_Match_TV", "checkedOn": "2026-12-24"},
-    {"league": "PD", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2081961_Smotri_ves_ispanskij_futbol_na_Match_TV", "checkedOn": "2026-12-24"},
-    {"league": "BL1", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-28", "validTo": "2027-05-22", "sourceUrl": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/russian-federation/ru", "checkedOn": "2026-12-24"},
-    {"league": "FL1", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-21", "validTo": "2027-05-29", "sourceUrl": "https://okko.sport/tournament/ligue-1-mcdonalds-26-27", "checkedOn": "2026-12-24"}
+    {"league": "PL", "region": "RU", "provider": "Sportcast", "url": "https://sportcast.online/sport/football", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://sportcast.online/sport/football", "checkedOn": "2026-12-28"},
+    {"league": "SA", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2086306_Ves_italjanskij_futbol__tolko_na_Match_TV", "checkedOn": "2026-12-28"},
+    {"league": "PD", "region": "RU", "provider": "Матч ТВ", "url": "https://matchtv.ru/tvguide", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://matchtv.ru/football/matchtvnews_NI2081961_Smotri_ves_ispanskij_futbol_na_Match_TV", "checkedOn": "2026-12-28"},
+    {"league": "BL1", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-28", "validTo": "2027-05-22", "sourceUrl": "https://www.bundesliga.com/en/bundesliga/info/broadcasters/russian-federation/ru", "checkedOn": "2026-12-28"},
+    {"league": "FL1", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-21", "validTo": "2027-05-29", "sourceUrl": "https://okko.sport/tournament/ligue-1-mcdonalds-26-27", "checkedOn": "2026-12-28"},
+    {"league": "CL", "region": "RU", "provider": "Okko", "url": "https://okko.sport/sport/calendar", "validFrom": "2026-08-01", "validTo": "2027-06-30", "sourceUrl": "https://help.okko.tv/sport/sports", "checkedOn": "2026-12-28"}
   ]
 }
