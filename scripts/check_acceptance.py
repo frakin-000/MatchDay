@@ -134,7 +134,7 @@ def main():
         for log in logs:
             log.close()
         try:
-            for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides'):
+            for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides', 'auto_broadcasts'):
                 repo.pool.execute_with_retries(f'DROP TABLE IF EXISTS `{repo.path}/{table}`;')
             repo.driver.scheme_client.remove_directory(repo.path)
         finally:

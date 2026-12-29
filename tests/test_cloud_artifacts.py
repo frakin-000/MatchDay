@@ -22,7 +22,7 @@ def test_static_release_has_versioned_assets_and_no_dangling_module_import(tmp_p
     assert {file.name for file in tmp_path.iterdir()} == {'index.html', 'app.check-6.js', 'style.check-6.css', 'schedule.check-6.js'}
 
 
-@pytest.mark.parametrize('kind', ['router', 'import_schedule'])
+@pytest.mark.parametrize('kind', ['router', 'import_schedule', 'collect_broadcasts'])
 def test_function_zip_imports_in_isolation_and_contains_no_local_secrets(tmp_path, kind):
     archive = function_package(ROOT, tmp_path / (kind + '.zip'), kind)
     with zipfile.ZipFile(archive) as package:

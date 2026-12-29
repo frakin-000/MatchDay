@@ -4,7 +4,7 @@ import json
 import re
 from collections.abc import Collection
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -38,14 +38,64 @@ class LeagueGuide:
 
 
 @dataclass(frozen=True)
+class AutoBroadcast:
+    match_id: int
+    region: str
+    provider: str
+    url: str
+    checked_on: date
+    competition_code: str
+    home_team: str
+    away_team: str
+    kickoff_utc: datetime
+    verified_at: datetime
+
+    def applies(self, match: Match, now: datetime) -> bool:
+        return (isinstance(self.verified_at, datetime) and self.verified_at.tzinfo is not None
+                and self.match_id == match.match_id and self.competition_code == match.competition_code
+                and self.home_team == match.home_team and self.away_team == match.away_team
+                and self.kickoff_utc == match.kickoff_utc
+                and match.status in ('TIMED', 'IN_PLAY', 'PAUSED', 'EXTRA_TIME', 'PENALTY_SHOOTOUT', 'FINISHED')
+                and timedelta(0) <= now - self.verified_at <= timedelta(hours=48))
+
+
+def validate_automatic(entries: list[AutoBroadcast], attempted_at: datetime):
+    from data.broadcaster_sources import PROVIDERS
+    keys = set()
+    for entry in entries:
+        source = next((provider for provider in PROVIDERS if provider.name == entry.provider), None)
+        if (type(entry.match_id) is not int or not 0 < entry.match_id < 2**64 or entry.region != 'RU'
+                or not source or source.url(entry.url, event=True) != entry.url
+                or entry.competition_code not in source.leagues or entry.match_id in keys
+                or entry.verified_at != attempted_at or entry.checked_on != attempted_at.date()
+                or not isinstance(entry.kickoff_utc, datetime) or entry.kickoff_utc.tzinfo is None):
+            raise CatalogError('Invalid automatic broadcast')
+        keys.add(entry.match_id)
+
+
+def guide_allows(guides, entry, match):
+    if not match.kickoff_utc:
+        return False
+    day = match.kickoff_utc.astimezone(ZoneInfo('Europe/Moscow')).date()
+    return any(guide.region == entry.region and guide.league == match.competition_code
+               and guide.provider == entry.provider and guide.valid_from <= day <= guide.valid_to for guide in guides)
+
+
+@dataclass(frozen=True)
 class BroadcastCatalog:
     matches: tuple[MatchBroadcast, ...] = ()
     guides: tuple[LeagueGuide, ...] = ()
+    automatic: tuple[AutoBroadcast, ...] = ()
 
-    def select(self, match: Match, region: str = 'RU') -> dict | None:
+    def select(self, match: Match, region: str = 'RU', *, now: datetime | None = None) -> dict | None:
         direct = next((entry for entry in self.matches if entry.region == region and entry.match_id == match.match_id), None)
         if direct:
             return {'kind': 'match', 'provider': direct.provider, 'url': direct.url}
+        now = now or datetime.now(timezone.utc)
+        automatic = next((entry for entry in self.automatic if entry.region == region and entry.applies(match, now)
+                          and guide_allows(self.guides, entry, match)), None)
+        if automatic:
+            return {'kind': 'match', 'provider': automatic.provider, 'url': automatic.url}
         if match.kickoff_utc is None:
             return None
         moscow_day = match.kickoff_utc.astimezone(ZoneInfo('Europe/Moscow')).date()

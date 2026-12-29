@@ -50,11 +50,12 @@ def build_site(source, output, version):
 
 
 def function_package(root, output, kind):
-    if kind not in ('router', 'import_schedule'):
+    if kind not in ('router', 'import_schedule', 'collect_broadcasts'):
         raise ValueError('Unknown function package')
     root, output = Path(root), Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     files = ['backend/__init__.py', 'backend/calendar.py', 'data/__init__.py', 'data/main.py', 'data/broadcasts.py',
+             'data/broadcaster_sources.py', 'data/collect_broadcasts.py', 'data/team_aliases.json',
              'data/sync.py', 'data/cli.py', 'db/__init__.py', 'db/repository.py', 'db/ydb_store.py', 'db/routing.py', 'db/deadline.py', 'db/cost.py',
              'functions/__init__.py', f'functions/{kind}.py']
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

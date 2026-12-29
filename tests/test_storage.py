@@ -32,7 +32,7 @@ def store(request):
     repo.initialize_schema()
     yield repo
     # Only the random namespace created by this fixture is removed.
-    for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides'):
+    for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides', 'auto_broadcasts'):
         repo.pool.execute_with_retries(f'DROP TABLE `{repo.path}/{table}`;')
     repo.driver.scheme_client.remove_directory(repo.path)
     repo.close()
@@ -40,6 +40,44 @@ def store(request):
 
 def rows():
     return normalize_schedule(json.loads((ROOT / 'data/fixtures/broadcast-matches.json').read_text(encoding='utf-8')))
+
+
+def test_automatic_links_survive_manual_catalog_and_recheck_current_match(store, tmp_path):
+    from data.broadcasts import AutoBroadcast
+    now = datetime.now(timezone.utc)
+    match = replace(rows()[0], status='TIMED', kickoff_utc=now + timedelta(days=1))
+    store.import_league('PL', [match], attempted_at=now)
+    catalog = {'matches': [], 'guides': [{'league': 'PL', 'region': 'RU', 'provider': 'Sportcast',
+        'url': 'https://sportcast.online/sport/football', 'validFrom': now.date().isoformat(),
+        'validTo': (now + timedelta(days=3)).date().isoformat(), 'sourceUrl': 'https://sportcast.online/sport/football',
+        'checkedOn': now.date().isoformat()}]}
+    path = tmp_path / 'catalog.json'
+    path.write_text(json.dumps(catalog), encoding='utf-8')
+    store.apply_catalog(path)
+    entry = AutoBroadcast(match.match_id, 'RU', 'Sportcast', 'https://sportcast.online/event/verified_epl_291226',
+        now.date(), 'PL', match.home_team, match.away_team, match.kickoff_utc, now)
+    assert store.merge_auto_broadcasts([entry], set(), attempted_at=now)['added'] == 1
+    assert store.merge_auto_broadcasts([entry], set(), attempted_at=now)['updated'] == 0
+    store.apply_catalog(path)
+    start, end = now, now + timedelta(days=2)
+    assert store.read_schedule(start, end, ('PL',))[3][match.match_id]['url'] == entry.url
+    assert store.broadcast_candidates(start, end)[1] == [entry]
+    # Older collector cannot remove a newer verification.
+    assert store.merge_auto_broadcasts([], {entry.url}, attempted_at=now - timedelta(seconds=1))['removed'] == 0
+    moved = replace(match, kickoff_utc=match.kickoff_utc + timedelta(minutes=5))
+    store.import_league('PL', [moved], attempted_at=now + timedelta(seconds=1))
+    assert store.read_schedule(start, end, ('PL',))[3][match.match_id]['kind'] == 'guide'
+    raced = replace(entry, verified_at=now + timedelta(seconds=2))
+    assert store.merge_auto_broadcasts([raced], set(), attempted_at=raced.verified_at)['updated'] == 0
+    catalog['matches'] = [{'matchId': match.match_id, 'region': 'RU', 'provider': 'Manual',
+                           'url': 'https://manual.test/event', 'checkedOn': now.date().isoformat()}]
+    path.write_text(json.dumps(catalog), encoding='utf-8')
+    store.apply_catalog(path)
+    fresh = replace(raced, kickoff_utc=moved.kickoff_utc, verified_at=now + timedelta(seconds=3))
+    assert store.merge_auto_broadcasts([fresh], set(), attempted_at=fresh.verified_at)['updated'] == 0
+    assert store.read_schedule(start, end, ('PL',))[3][match.match_id]['provider'] == 'Manual'
+    assert store.merge_auto_broadcasts([], {entry.url}, attempted_at=fresh.verified_at)['removed'] == 1
+    assert store.read_schedule(start, end, ('PL',))[3][match.match_id]['provider'] == 'Manual'
 
 
 def test_champions_league_result_updates_and_repeat_import_is_unchanged(store):

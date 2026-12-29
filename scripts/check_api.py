@@ -21,7 +21,7 @@ from data.main import LEAGUES, normalize_schedule
 from db.ydb_store import YdbSchedule, YdbSettings
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLES = ('matches', 'sync_state', 'match_broadcasts', 'league_guides')
+TABLES = ('matches', 'sync_state', 'match_broadcasts', 'league_guides', 'auto_broadcasts')
 
 
 def wait_for_api(session, process, url, params, timeout=30):

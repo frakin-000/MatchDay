@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import ydb
 
-from data.broadcasts import BroadcastCatalog, LeagueGuide, MatchBroadcast, load_catalog
+from data.broadcasts import AutoBroadcast, BroadcastCatalog, LeagueGuide, MatchBroadcast, load_catalog, validate_automatic, guide_allows
 from data.main import LEAGUES, Match
 from db.repository import ImportResult, StorageUnavailable, iso, utc, timestamp_range
 
@@ -17,6 +17,12 @@ P = ydb.PrimitiveType
 SCORE_TYPES = {'home_score': P.Int64, 'away_score': P.Int64, 'score_duration': P.Utf8,
                'home_penalties': P.Int64, 'away_penalties': P.Int64}
 MATCH_TYPES = {'match_id': P.Uint64, 'season_id': P.Uint64, 'competition_code': P.Utf8, 'matchday': P.Int64, 'status': P.Utf8, 'home_team': P.Utf8, 'away_team': P.Utf8, 'kickoff_utc': P.Timestamp, **SCORE_TYPES}
+AUTO_TYPES = {'region': P.Utf8, 'match_id': P.Uint64, 'provider': P.Utf8, 'url': P.Utf8,
+              'checked_on': P.Date, 'competition_code': P.Utf8, 'home_team': P.Utf8,
+              'away_team': P.Utf8, 'kickoff_utc': P.Timestamp, 'verified_at': P.Timestamp}
+AUTO_STRUCT = ydb.StructType()
+for _field, _type in AUTO_TYPES.items():
+    AUTO_STRUCT.add_member(_field, _type)
 MATCH_STRUCT = ydb.StructType()
 for _field, _type in MATCH_TYPES.items():
     MATCH_STRUCT.add_member(_field, _type if _field == 'match_id' else ydb.OptionalType(_type))
@@ -51,6 +57,13 @@ def _match(row):
     values = {field: row[field] for field in MATCH_TYPES}
     values['kickoff_utc'] = _aware(values['kickoff_utc'])
     return Match(**values)
+
+
+def _automatic(row):
+    values = {field: row[field] for field in AUTO_TYPES}
+    for field in ('kickoff_utc', 'verified_at'):
+        values[field] = _aware(values[field])
+    return AutoBroadcast(**values)
 
 
 class YdbSchedule:
@@ -168,6 +181,49 @@ class YdbSchedule:
                     self._rows(tx, f'UPSERT INTO `{{{{prefix}}}}/{table}` SELECT * FROM AS_TABLE($rows);', {'rows': (values[offset:offset+250], ydb.ListType(struct))})
         self._run(operation)
 
+    def broadcast_candidates(self, start, end):
+        params = self._day_params(start, end, LEAGUES)
+        def operation(tx):
+            matches = [_match(row) for row in self._rows(tx, self._day_query(), params)]
+            automatic = [_automatic(row) for row in self._rows(tx,
+                'SELECT * FROM `{{prefix}}/auto_broadcasts` WHERE region="RU" AND match_id IN $ids;',
+                {'ids': ([match.match_id for match in matches], ydb.ListType(P.Uint64))})] if matches else []
+            return matches, automatic
+        return self._run(operation)
+
+    def merge_auto_broadcasts(self, entries, invalid_urls, *, attempted_at):
+        attempt = utc(attempted_at)
+        validate_automatic(entries, attempt)
+        def operation(tx):
+            result = {'added': 0, 'updated': 0, 'removed': 0}
+            old = {row['match_id']: _automatic(row) for row in self._rows(tx,
+                'SELECT * FROM `{{prefix}}/auto_broadcasts` WHERE region="RU";')}
+            ids = {'ids': ([entry.match_id for entry in entries], ydb.ListType(P.Uint64))}
+            matches = {row['match_id']: _match(row) for row in self._rows(tx,
+                'SELECT * FROM `{{prefix}}/matches` WHERE match_id IN $ids;', ids)} if entries else {}
+            manual = {row['match_id'] for row in self._rows(tx,
+                'SELECT match_id FROM `{{prefix}}/match_broadcasts` WHERE region="RU" AND match_id IN $ids;', ids)} if entries else set()
+            guides = [LeagueGuide(row['league'], row['region'], row['provider'], row['url'], row['valid_from'], row['valid_to'], row['source_url'], row['checked_on'])
+                      for row in self._rows(tx, 'SELECT * FROM `{{prefix}}/league_guides` WHERE region="RU";')] if entries else []
+            for match_id, entry in list(old.items()):
+                if entry.url in invalid_urls and entry.verified_at <= attempt:
+                    self._rows(tx, 'DELETE FROM `{{prefix}}/auto_broadcasts` WHERE region="RU" AND match_id=$id;', {'id': (match_id, P.Uint64)})
+                    del old[match_id]
+                    result['removed'] += 1
+            changed = []
+            for entry in entries:
+                match, previous = matches.get(entry.match_id), old.get(entry.match_id)
+                if (entry.match_id in manual or not match or not entry.applies(match, attempt)
+                        or not guide_allows(guides, entry, match) or previous and previous.verified_at >= attempt):
+                    continue
+                changed.append(asdict(entry))
+                result['updated' if previous else 'added'] += 1
+            if changed:
+                self._rows(tx, 'UPSERT INTO `{{prefix}}/auto_broadcasts` SELECT * FROM AS_TABLE($rows);',
+                           {'rows': (changed, ydb.ListType(AUTO_STRUCT))})
+            return result
+        return self._run(operation)
+
     def _day_query(self):
         return '''SELECT * FROM `{{prefix}}/matches` VIEW by_kickoff
             WHERE kickoff_utc >= $start AND kickoff_utc < $end AND competition_code IN $leagues
@@ -192,7 +248,10 @@ class YdbSchedule:
             if matches:
                 direct = [MatchBroadcast(row['match_id'], row['region'], row['provider'], row['url'], row['checked_on']) for row in self._rows(tx, 'SELECT * FROM `{{prefix}}/match_broadcasts` WHERE region="RU" AND match_id IN $ids;', {'ids': ([m.match_id for m in matches], ydb.ListType(P.Uint64))})]
                 guides = [LeagueGuide(row['league'], row['region'], row['provider'], row['url'], row['valid_from'], row['valid_to'], row['source_url'], row['checked_on']) for row in self._rows(tx, 'SELECT * FROM `{{prefix}}/league_guides` WHERE region="RU" AND league IN $leagues;', {'leagues': params['leagues']})]
-            catalog = BroadcastCatalog(tuple(direct), tuple(guides))
+            automatic = [_automatic(row) for row in self._rows(tx,
+                'SELECT * FROM `{{prefix}}/auto_broadcasts` WHERE region="RU" AND match_id IN $ids;',
+                {'ids': ([m.match_id for m in matches], ydb.ListType(P.Uint64))})] if matches else []
+            catalog = BroadcastCatalog(tuple(direct), tuple(guides), tuple(automatic))
             return matches, _match(future[0]) if future else None, sync, {m.match_id: catalog.select(m) for m in matches}
         return self._run(operation)
 

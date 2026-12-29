@@ -38,6 +38,55 @@ def test_external_command_failure_stops_step_without_disclosing_stdin():
     assert 'private-secret' not in str(error.value)
 
 
+@pytest.mark.parametrize('existing', [False, True])
+def test_broadcast_timer_is_hourly_and_keeps_score_refresh_separate(existing):
+    cloud = object.__new__(Cloud)
+    cloud.prefix = 'matchday'
+    cloud.state = {'accounts': {'timer': 'timer-sa'}, 'functions': {
+        'import_schedule': {'id': 'import-id'}, 'collect_broadcasts': {'id': 'broadcast-id'}}}
+    cloud.save = lambda: None
+    calls = []
+    def cli(*args):
+        calls.append(args)
+        if args == ('serverless', 'trigger', 'list'):
+            return [{'id': name, 'name': 'matchday-' + name} for name in ('import-timer', 'broadcast-timer')] if existing else []
+        return {'id': 'trigger-id'}
+    cloud.yc = cli
+    cloud.timer()
+    commands = [args for args in calls if args[2] != 'list']
+    flag = '--new-cron-expression' if existing else '--cron-expression'
+    invoke = '--new-invoke-function-id' if existing else '--invoke-function-id'
+    assert [args[args.index(flag) + 1] for args in commands] == ['*/5 * * * ? *', '2 * * * ? *']
+    assert [args[args.index(invoke) + 1] for args in commands] == ['import-id', 'broadcast-id']
+
+
+def test_collector_deploy_does_not_inject_football_token(monkeypatch, tmp_path):
+    import scripts.cloud as module
+    cloud = object.__new__(Cloud)
+    cloud.prefix, cloud.version, cloud.work = 'matchday', 'test', tmp_path
+    cloud.config = {}
+    cloud.state = {'accounts': {name: name for name in ('router', 'importer', 'gateway', 'timer')},
+                   'replicas': {'A': {'url': 'https://a.test'}, 'B': {'url': 'https://b.test'}},
+                   'secretId': 'secret', 'secretVersionId': 'version'}
+    cloud.secret = cloud.save = lambda: None
+    cloud.ensure = lambda group, name: {'id': name}
+    cloud.grant = lambda *args: None
+    cloud.environment = lambda: {'BACKEND_VERSION': 'test'}
+    cloud.log_options = lambda: []
+    monkeypatch.setattr(module, 'function_package', lambda root, output, kind: output)
+    calls = []
+    def cli(*args):
+        calls.append(args)
+        return {'id': 'version-id'}
+    cloud.yc = cli
+    cloud.functions()
+    commands = [args for args in calls if args[2:4] == ('version', 'create')]
+    assert len(commands) == 3
+    assert '--secret' in commands[1] and '--secret' not in commands[2]
+    assert all('FOOTBALL_DATA_TOKEN' not in str(arg) for arg in commands[2])
+    assert commands[2][commands[2].index('--execution-timeout') + 1] == '180s'
+
+
 def test_cli_error_diagnostic_is_not_treated_as_success_when_exit_code_is_zero():
     with pytest.raises(RuntimeError, match='upload-object'):
         execute([sys.executable, '-c', 'import sys; sys.stderr.write("ERROR: Unknown command")'], step='upload-object')

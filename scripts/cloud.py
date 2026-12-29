@@ -18,6 +18,7 @@ from dotenv import dotenv_values
 from data.cli import configure_stdout
 from data.main import LEAGUES
 from data.sync import IMPORT_CRON
+from data.collect_broadcasts import BROADCAST_CRON
 from db.deadline import Deadline
 from scripts.cloud_artifacts import build_site, function_package, gateway_spec, load_config, bucket_policy
 
@@ -113,7 +114,7 @@ class Cloud:
                                    for name in ('A', 'B') for row in replicas if row['name'] == self.prefix + '-' + name.lower()}
         functions = self.yc('serverless', 'function', 'list')
         self.state['functions'] = {name: {**self.state.get('functions', {}).get(name, {}), 'id': row['id']}
-                                    for name, suffix in (('router', 'router'), ('import_schedule', 'import'))
+                                    for name, suffix in (('router', 'router'), ('import_schedule', 'import'), ('collect_broadcasts', 'broadcasts'))
                                     for row in functions if row['name'] == self.prefix + '-' + suffix}
         self.configure_logging()
         self.save()
@@ -286,8 +287,8 @@ class Cloud:
     def functions(self):
         self.secret()
         functions = {}
-        for kind, account, timeout in (('router', 'router', '60s'), ('import_schedule', 'importer', '240s')):
-            name = self.prefix + '-' + ('import' if kind == 'import_schedule' else 'router')
+        for kind, account, timeout in (('router', 'router', '60s'), ('import_schedule', 'importer', '240s'), ('collect_broadcasts', 'importer', '180s')):
+            name = self.prefix + '-' + {'router': 'router', 'import_schedule': 'import', 'collect_broadcasts': 'broadcasts'}[kind]
             function = self.ensure(('serverless', 'function'), name)
             archive = function_package(ROOT, self.work / (kind + '.zip'), kind)
             env = self.environment()
@@ -295,20 +296,22 @@ class Cloud:
             if kind == 'router':
                 env.update(REPLICA_A_URL=self.state['replicas']['A']['url'], REPLICA_B_URL=self.state['replicas']['B']['url'])
                 caller = self.state['accounts']['gateway']
-            else:
+            elif kind == 'import_schedule':
                 env.update(IMPORT_MAX_RUNTIME='180', IMPORT_REQUEST_TIMEOUT='20')
                 caller = self.state['accounts']['timer']
                 options = ['--secret', f'id={self.state["secretId"]},version-id={self.state["secretVersionId"]},key={self.config.get("secretKey") or "FOOTBALL_DATA_TOKEN"},environment-variable=FOOTBALL_DATA_TOKEN']
+            else:
+                caller = self.state['accounts']['timer']
             self.grant(('serverless', 'function'), function['id'], 'functions.functionInvoker', caller)
             version = self.yc('serverless', 'function', 'version', 'create', '--function-id', function['id'], '--runtime', 'python312',
-                              '--entrypoint', f'functions.{kind}.handler', '--memory', '512MB' if kind == 'import_schedule' else '256MB',
+                              '--entrypoint', f'functions.{kind}.handler', '--memory', '256MB' if kind == 'router' else '512MB',
                               '--execution-timeout', timeout, '--service-account-id', self.state['accounts'][account],
                               '--source-path', str(archive), *self.log_options(),
                               '--environment', self.variables(env), '--description', self.version, *options)
             functions[kind] = {'id': function['id'], 'versionId': version['id']}
             self.yc('serverless', 'function', 'set-scaling-policy', function['id'], '--tag', '$latest',
-                    '--provisioned-instances-count', '0', '--zone-instances-limit', '1' if kind == 'import_schedule' else '2',
-                    '--zone-requests-limit', '1' if kind == 'import_schedule' else '10')
+                    '--provisioned-instances-count', '0', '--zone-instances-limit', '2' if kind == 'router' else '1',
+                    '--zone-requests-limit', '10' if kind == 'router' else '1')
             self.state.setdefault('functions', {}).update(functions)
             self.save()
 
@@ -333,6 +336,14 @@ class Cloud:
         print(execute([sys.executable, '-m', 'db.manage', 'catalog', '--file', str(Path(file).resolve())],
                       env=self.operator_environment(), step='publish-catalog'))
 
+    def broadcasts(self, *, dry_run=False):
+        result = self.yc('serverless', 'function', 'invoke', self.state['functions']['collect_broadcasts']['id'],
+                         '--data', json.dumps({'dryRun': dry_run}))
+        (self.work / 'broadcast-result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding='utf-8')
+        if result.get('statusCode') not in (200, 207):
+            raise RuntimeError('Broadcaster collection failed; inspect private function logs')
+        print(result['body'], flush=True)
+
     def timer(self):
         name = self.prefix + '-import-timer'
         trigger = next((row for row in self.yc('serverless', 'trigger', 'list') if row['name'] == name), None)
@@ -345,6 +356,18 @@ class Cloud:
                               '--new-cron-expression', IMPORT_CRON, '--new-invoke-function-id', self.state['functions']['import_schedule']['id'],
                               '--new-invoke-function-service-account-id', self.state['accounts']['timer'], '--new-function-retry-attempts', '0')
         self.state['triggerId'] = trigger['id']
+        if 'collect_broadcasts' in self.state['functions']:
+            name = self.prefix + '-broadcast-timer'
+            trigger = next((row for row in self.yc('serverless', 'trigger', 'list') if row['name'] == name), None)
+            if trigger is None:
+                trigger = self.yc('serverless', 'trigger', 'create', 'timer', '--name', name,
+                                  '--cron-expression', BROADCAST_CRON, '--invoke-function-id', self.state['functions']['collect_broadcasts']['id'],
+                                  '--invoke-function-service-account-id', self.state['accounts']['timer'], '--retry-attempts', '0')
+            else:
+                trigger = self.yc('serverless', 'trigger', 'update', 'timer', '--id', trigger['id'],
+                                  '--new-cron-expression', BROADCAST_CRON, '--new-invoke-function-id', self.state['functions']['collect_broadcasts']['id'],
+                                  '--new-invoke-function-service-account-id', self.state['accounts']['timer'], '--new-function-retry-attempts', '0')
+            self.state['broadcastTriggerId'] = trigger['id']
         self.save()
 
     def site(self):
@@ -386,9 +409,10 @@ class Cloud:
 def main():
     configure_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('all', 'resources', 'schema', 'containers', 'functions', 'catalog', 'import', 'site', 'timer', 'check', 'bucket'))
+    parser.add_argument('action', choices=('all', 'resources', 'schema', 'containers', 'functions', 'catalog', 'broadcasts', 'import', 'site', 'timer', 'check', 'bucket'))
     parser.add_argument('--config', required=True)
     parser.add_argument('--file', default=str(ROOT / 'data/broadcasts.ru.json'))
+    parser.add_argument('--dry-run', action='store_true', help='Verify broadcaster links without publishing them (broadcasts action)')
     args = parser.parse_args()
     try:
         cloud = Cloud(args.config)
@@ -407,6 +431,8 @@ def main():
             cloud.catalog(args.file)
         elif args.action == 'import':
             cloud.import_once()
+        elif args.action == 'broadcasts':
+            cloud.broadcasts(dry_run=args.dry_run)
         elif args.action == 'check':
             cloud.check_replicas()
         elif args.action == 'bucket':

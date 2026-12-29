@@ -29,7 +29,7 @@ def main():
             repo.initialize_schema()
             from db.routing import RoutingState
             RoutingState(repo).initialize()
-            print('Schema ready (001_initial, score columns, by_kickoff index, routing_state)')
+            print('Schema ready (001_initial, 002_auto_broadcasts, score columns, by_kickoff index, routing_state)')
         elif args.action == 'ping':
             print(repo.pool.execute_with_retries('SELECT 1;')[0].rows)
         elif args.action == 'catalog':
@@ -39,7 +39,7 @@ def main():
             print('Catalogue applied atomically')
         elif args.action == 'stats':
             counts = {}
-            for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides'):
+            for table in ('matches', 'sync_state', 'match_broadcasts', 'league_guides', 'auto_broadcasts'):
                 rows = repo.pool.execute_with_retries(f'SELECT COUNT(*) AS total FROM `{repo.path}/{table}`;', retry_settings=repo.retries)
                 counts[table] = rows[0].rows[0]['total']
             print(json.dumps(counts, sort_keys=True))

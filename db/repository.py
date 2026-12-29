@@ -6,6 +6,7 @@ from typing import Protocol
 from pathlib import Path
 
 from data.main import Match
+from data.broadcasts import AutoBroadcast
 
 
 class StorageUnavailable(RuntimeError):
@@ -48,5 +49,9 @@ class ScheduleRepository(Protocol):
     def record_failure(self, league: str, attempted_at: datetime, error: str) -> ImportResult: ...
 
     def apply_catalog(self, path: Path) -> None: ...
+
+    def broadcast_candidates(self, start: datetime, end: datetime) -> tuple[list[Match], list[AutoBroadcast]]: ...
+
+    def merge_auto_broadcasts(self, entries: list[AutoBroadcast], invalid_urls: set[str], *, attempted_at: datetime) -> dict: ...
 
     def read_schedule(self, start: datetime, end: datetime, leagues: tuple[str, ...]) -> tuple[list[Match], Match | None, dict, dict[int, dict | None]]: ...
